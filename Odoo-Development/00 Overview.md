@@ -3,7 +3,7 @@ type: learning
 odoo_version: "20.0"
 status: active
 created: 2026-10-13
-reviewed: 2026-10-13
+reviewed: 2026-10-27
 ---
 # 00 Overview
 
