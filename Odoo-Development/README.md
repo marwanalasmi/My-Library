@@ -33,6 +33,20 @@
 
 الكود الكامل للمشروع في مجلد [code](code/README.md): ثلاثة Modules مختبرة على Odoo 20، تُستخدم للمقارنة عند حل المشاريع.
 
+## How to Read
+
+يُفضَّل قراءة المقرر في [Obsidian](https://obsidian.md)، فقد كُتب له. ويمكن قراءته على GitHub مباشرة، لكن بعض الأشياء لا تعمل فيه:
+
+- **إجابات Review Questions** مخفية في Obsidian حتى تضغط عليها، وتظهر مكشوفة على GitHub.
+- **فهرس أول كل فصل** يعمل في Obsidian فقط.
+- **الصناديق الملونة** (الملاحظات والتنبيهات) تظهر على GitHub كنص عادي.
+
+للقراءة في Obsidian:
+
+1. حمّل الريبو (Code ← Download ZIP)، ثم افتح مجلد `Odoo-Development` في Obsidian بخيار Open folder as vault.
+2. فعّل اتجاه النص من اليمين لليسار من Settings ← Editor ← Right-to-left (RTL).
+3. ثبّت Community Plugin اسمه **RTL Support**: من Settings ← Community plugins، اضغط Turn on community plugins ثم Browse، وبعد التثبيت فعّله، واجعل Default direction فيه **RTL**. هذا يعرض الشرح العربي من اليمين لليسار.
+
 ## Start Here
 
 [00 Course Overview](01%20-%20Introduction%20to%20ERP%20and%20Odoo/00%20Course%20Overview.md)
