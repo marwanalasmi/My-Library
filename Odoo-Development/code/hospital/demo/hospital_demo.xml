@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="partner_city_hospital" model="res.partner">
+        <field name="name">City Hospital</field>
+        <field name="is_company" eval="True"/>
+        <field name="country_id" ref="base.sa"/>
+        <field name="email">info@cityhospital.example</field>
+    </record>
+
+    <record id="doctor_lina" model="hospital.doctor">
+        <field name="name">Dr. Lina Hassan</field>
+        <field name="specialty_ids" eval="[Command.set([ref('specialty_cardiology')])]"/>
+    </record>
+    <record id="doctor_omar" model="hospital.doctor">
+        <field name="name">Dr. Omar Saleh</field>
+        <field name="appointment_duration">0.25</field>
+        <field name="specialty_ids" eval="[Command.set([ref('specialty_pediatrics'), ref('specialty_general')])]"/>
+    </record>
+
+    <record id="patient_sara" model="hospital.patient">
+        <field name="name">Sara Ahmed</field>
+        <field name="gender">female</field>
+        <field name="birth_date">1990-04-12</field>
+        <field name="blood_type">o+</field>
+    </record>
+    <record id="patient_khalid" model="hospital.patient">
+        <field name="name">Khalid Nasser</field>
+        <field name="gender">male</field>
+        <field name="birth_date">1955-09-30</field>
+        <field name="blood_type">ab-</field>
+    </record>
+
+    <record id="appointment_demo_1" model="hospital.appointment">
+        <field name="patient_id" ref="patient_sara"/>
+        <field name="doctor_id" ref="doctor_lina"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 06:00:00')"/>
+        <field name="state">confirmed</field>
+    </record>
+    <record id="appointment_demo_2" model="hospital.appointment">
+        <field name="patient_id" ref="patient_khalid"/>
+        <field name="doctor_id" ref="doctor_omar"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 07:00:00')"/>
+    </record>
+
+    <record id="doctor_nora" model="hospital.doctor">
+        <field name="name">Dr. Nora Faisal</field>
+        <field name="specialty_ids" eval="[Command.set([ref('specialty_dermatology')])]"/>
+    </record>
+
+    <record id="patient_maha" model="hospital.patient">
+        <field name="name">Maha Saeed</field>
+        <field name="gender">female</field>
+        <field name="birth_date">2015-02-03</field>
+        <field name="blood_type">a+</field>
+    </record>
+    <record id="patient_yousef" model="hospital.patient">
+        <field name="name">Yousef Ali</field>
+        <field name="gender">male</field>
+        <field name="birth_date">1978-11-21</field>
+        <field name="blood_type">b-</field>
+    </record>
+    <record id="patient_huda" model="hospital.patient">
+        <field name="name">Huda Kareem</field>
+        <field name="gender">female</field>
+        <field name="birth_date">1949-06-14</field>
+        <field name="blood_type">o-</field>
+    </record>
+
+    <record id="appointment_demo_3" model="hospital.appointment">
+        <field name="patient_id" ref="patient_maha"/>
+        <field name="doctor_id" ref="doctor_omar"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 08:00:00')"/>
+        <field name="state">confirmed</field>
+    </record>
+    <record id="appointment_demo_4" model="hospital.appointment">
+        <field name="patient_id" ref="patient_yousef"/>
+        <field name="doctor_id" ref="doctor_nora"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=1)).strftime('%Y-%m-%d 06:00:00')"/>
+    </record>
+    <record id="appointment_demo_5" model="hospital.appointment">
+        <field name="patient_id" ref="patient_huda"/>
+        <field name="doctor_id" ref="doctor_lina"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=2)).strftime('%Y-%m-%d 06:00:00')"/>
+        <field name="state">confirmed</field>
+    </record>
+    <record id="appointment_demo_6" model="hospital.appointment">
+        <field name="patient_id" ref="patient_sara"/>
+        <field name="doctor_id" ref="doctor_nora"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=2)).strftime('%Y-%m-%d 07:00:00')"/>
+        <field name="state">cancelled</field>
+    </record>
+    <record id="appointment_demo_7" model="hospital.appointment">
+        <field name="patient_id" ref="patient_khalid"/>
+        <field name="doctor_id" ref="doctor_lina"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d 09:00:00')"/>
+    </record>
+    <record id="appointment_demo_8" model="hospital.appointment">
+        <field name="patient_id" ref="patient_maha"/>
+        <field name="doctor_id" ref="doctor_nora"/>
+        <field name="start" eval="(DateTime.today() + relativedelta(days=3)).strftime('%Y-%m-%d 06:00:00')"/>
+        <field name="state">confirmed</field>
+    </record>
+</odoo>

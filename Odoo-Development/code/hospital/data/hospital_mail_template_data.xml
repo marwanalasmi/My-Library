@@ -1,0 +1,35 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo noupdate="1">
+    <record id="mail_template_appointment_confirmed" model="mail.template">
+        <field name="name">Appointment: Confirmation</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="subject">Your appointment {{ object.name }} is confirmed</field>
+        <field name="partner_to">{{ object.patient_id.partner_id.id }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Dear <t t-out="object.patient_id.name"/>,</p>
+                <p>
+                    Your appointment with <t t-out="object.doctor_id.name"/>
+                    on <t t-out="object._get_local_start_display()"/> is confirmed.
+                </p>
+            </div>
+        </field>
+    </record>
+
+    <record id="mail_template_appointment_reminder" model="mail.template">
+        <field name="name">Appointment: Reminder</field>
+        <field name="model_id" ref="model_hospital_appointment"/>
+        <field name="subject">Reminder: your appointment {{ object.name }} tomorrow</field>
+        <field name="partner_to">{{ object.patient_id.partner_id.id }}</field>
+        <field name="body_html" type="html">
+            <div>
+                <p>Dear <t t-out="object.patient_id.name"/>,</p>
+                <p>
+                    This is a reminder of your appointment with <t t-out="object.doctor_id.name"/>
+                    tomorrow at <t t-out="object._get_local_start_display()"/>.
+                </p>
+                <p>If you cannot attend, please contact us to reschedule.</p>
+            </div>
+        </field>
+    </record>
+</odoo>

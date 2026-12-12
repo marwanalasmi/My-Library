@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="hospital_appointment_reschedule_view_form" model="ir.ui.view">
+        <field name="name">hospital.appointment.reschedule.form</field>
+        <field name="model">hospital.appointment.reschedule</field>
+        <field name="arch" type="xml">
+            <form>
+                <p>
+                    <field name="appointment_count" readonly="1" class="fw-bold"/> appointment(s) will be rescheduled.
+                </p>
+                <group>
+                    <field name="new_doctor_id" options="{'no_create': True}"/>
+                    <field name="shift_days"/>
+                </group>
+                <field name="appointment_ids" readonly="1">
+                    <list>
+                        <field name="name"/>
+                        <field name="start"/>
+                        <field name="patient_id"/>
+                        <field name="doctor_id"/>
+                    </list>
+                </field>
+                <footer>
+                    <button name="action_apply" string="Apply" type="object" class="btn-primary"/>
+                    <button special="cancel"/>
+                </footer>
+            </form>
+        </field>
+    </record>
+
+    <record id="hospital_appointment_reschedule_action" model="ir.actions.act_window">
+        <field name="name">Reschedule</field>
+        <field name="res_model">hospital.appointment.reschedule</field>
+        <field name="view_mode">form</field>
+        <field name="target">new</field>
+        <field name="binding_model_id" ref="model_hospital_appointment"/>
+        <field name="binding_view_types">list,form</field>
+    </record>
+</odoo>

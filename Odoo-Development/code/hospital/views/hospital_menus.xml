@@ -1,0 +1,71 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <menuitem id="hospital_menu_root"
+              name="Hospital"
+              web_icon="hospital,static/description/icon.png"
+              sequence="10"
+              groups="group_hospital_receptionist,group_hospital_doctor"/>
+
+    <menuitem id="hospital_menu_dashboard"
+              name="Dashboard"
+              parent="hospital_menu_root"
+              action="hospital_dashboard_action"
+              sequence="1"
+              groups="group_hospital_manager"/>
+
+    <menuitem id="hospital_menu_appointment"
+              name="Appointments"
+              parent="hospital_menu_root"
+              action="hospital_appointment_action"
+              sequence="5"/>
+
+    <menuitem id="hospital_menu_appointment_my"
+              name="My Appointments"
+              parent="hospital_menu_root"
+              action="hospital_appointment_action_my"
+              sequence="6"
+              groups="group_hospital_doctor"/>
+
+    <menuitem id="hospital_menu_patients"
+              name="Patients"
+              parent="hospital_menu_root"
+              sequence="10"/>
+
+    <menuitem id="hospital_menu_patient"
+              name="Patients"
+              parent="hospital_menu_patients"
+              action="hospital_patient_action"
+              sequence="10"/>
+
+    <menuitem id="hospital_menu_doctor"
+              name="Doctors"
+              parent="hospital_menu_patients"
+              action="hospital_doctor_action"
+              sequence="20"/>
+
+    <menuitem id="hospital_menu_reporting"
+              name="Reporting"
+              parent="hospital_menu_root"
+              action="hospital_appointment_action_analysis"
+              sequence="50"
+              groups="group_hospital_manager"/>
+
+    <menuitem id="hospital_menu_configuration"
+              name="Configuration"
+              parent="hospital_menu_root"
+              sequence="99"
+              groups="group_hospital_manager"/>
+
+    <menuitem id="hospital_menu_settings"
+              name="Settings"
+              parent="hospital_menu_configuration"
+              action="hospital_settings_action"
+              sequence="1"
+              groups="base.group_system"/>
+
+    <menuitem id="hospital_menu_specialty"
+              name="Specialties"
+              parent="hospital_menu_configuration"
+              action="hospital_specialty_action"
+              sequence="10"/>
+</odoo>

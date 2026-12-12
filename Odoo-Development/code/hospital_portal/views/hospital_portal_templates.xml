@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <template id="portal_my_appointments" name="My Appointments">
+        <t t-call="portal.portal_layout">
+            <t t-call="portal.portal_searchbar" title.translate="Appointments"/>
+            <a href="/my/appointments/new" class="btn btn-primary my-3">Book an appointment</a>
+            <t t-if="appointments" t-call="portal.portal_table">
+                <thead>
+                    <tr>
+                        <th>Reference</th>
+                        <th>Date</th>
+                        <th>Doctor</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr t-foreach="appointments" t-as="appointment">
+                        <td><a t-attf-href="/my/appointments/{{ appointment.id }}" t-out="appointment.name"/></td>
+                        <td><span t-field="appointment.start"/></td>
+                        <td><span t-field="appointment.doctor_id"/></td>
+                        <td><span t-field="appointment.state"/></td>
+                    </tr>
+                </tbody>
+            </t>
+            <p t-else="" class="mt-3">You have no appointments yet.</p>
+        </t>
+    </template>
+
+    <template id="portal_appointment_detail" name="Appointment">
+        <t t-call="portal.portal_layout">
+            <h3 class="mt-3"><span t-field="appointment.name"/></h3>
+            <div t-if="error == 'cannot_cancel'" class="alert alert-warning">
+                This appointment can no longer be cancelled online. Please contact us.
+            </div>
+            <p>
+                <strong>Doctor:</strong> <span t-field="appointment.doctor_id"/><br/>
+                <strong>Date:</strong> <span t-field="appointment.start"/><br/>
+                <strong>Status:</strong> <span t-field="appointment.state"/>
+            </p>
+            <t t-if="appointment.state == 'done'">
+                <h5>Prescription</h5>
+                <ul>
+                    <li t-foreach="prescription_lines" t-as="line">
+                        <span t-field="line.medicine"/> <span t-if="line.dosage" t-field="line.dosage"/>
+                    </li>
+                </ul>
+                <a class="btn btn-primary mb-3"
+                   t-attf-href="/my/appointments/{{ appointment.id }}/prescription">Download prescription</a>
+            </t>
+            <form t-if="appointment._portal_can_cancel()" method="post"
+                  t-attf-action="/my/appointments/{{ appointment.id }}/cancel">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <button type="submit" class="btn btn-outline-danger">Cancel appointment</button>
+            </form>
+        </t>
+    </template>
+
+    <template id="portal_appointment_new" name="Book an Appointment">
+        <t t-call="portal.portal_layout">
+            <h3 class="mt-3">Book an appointment</h3>
+            <div t-if="error == 'unavailable'" class="alert alert-warning">
+                The doctor is not available at this time. Please choose another time.
+            </div>
+            <div t-elif="error" class="alert alert-danger">
+                Please check the information you entered.
+            </div>
+            <form action="/my/appointments/new" method="post" class="mt-3">
+                <input type="hidden" name="csrf_token" t-att-value="request.csrf_token()"/>
+                <div class="mb-3">
+                    <label class="form-label" for="doctor_id">Doctor</label>
+                    <select name="doctor_id" id="doctor_id" class="form-select" required="required">
+                        <option t-foreach="doctors" t-as="doctor" t-att-value="doctor['id']" t-out="doctor['name']"/>
+                    </select>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label" for="start">Date and time</label>
+                    <input type="datetime-local" name="start" id="start" class="form-control" required="required"/>
+                </div>
+                <button type="submit" class="btn btn-primary">Book</button>
+            </form>
+        </t>
+    </template>
+</odoo>

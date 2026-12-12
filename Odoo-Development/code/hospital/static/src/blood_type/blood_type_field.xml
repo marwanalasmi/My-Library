@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<templates xml:space="preserve">
+    <t t-name="hospital.BloodTypeField">
+        <span t-if="this.value"
+              t-attf-class="badge rounded-pill {{ this.isNegative ? 'text-bg-danger' : 'text-bg-secondary' }}"
+              t-out="this.value.toUpperCase()"/>
+    </t>
+</templates>

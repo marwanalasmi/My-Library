@@ -1,0 +1,20 @@
+id,name,model_id,group_id/id,operation,domain
+access_hospital_patient_receptionist,hospital.patient receptionist,hospital.patient,hospital.group_hospital_receptionist,cru,
+access_hospital_patient_doctor,hospital.patient doctor,hospital.patient,hospital.group_hospital_doctor,r,"[('appointment_ids.doctor_id.user_id', '=', user.id)]"
+access_hospital_patient_manager,hospital.patient manager,hospital.patient,hospital.group_hospital_manager,crud,
+access_hospital_patient_company,hospital.patient company,hospital.patient,,crud,"[('company_id', 'in', company_ids)]"
+access_hospital_specialty_receptionist,hospital.specialty receptionist,hospital.specialty,hospital.group_hospital_receptionist,r,
+access_hospital_specialty_doctor,hospital.specialty doctor,hospital.specialty,hospital.group_hospital_doctor,r,
+access_hospital_specialty_manager,hospital.specialty manager,hospital.specialty,hospital.group_hospital_manager,crud,
+access_hospital_doctor_receptionist,hospital.doctor receptionist,hospital.doctor,hospital.group_hospital_receptionist,r,
+access_hospital_doctor_doctor,hospital.doctor doctor,hospital.doctor,hospital.group_hospital_doctor,r,
+access_hospital_doctor_manager,hospital.doctor manager,hospital.doctor,hospital.group_hospital_manager,crud,
+access_hospital_doctor_company,hospital.doctor company,hospital.doctor,,crud,"[('company_id', 'in', company_ids)]"
+access_hospital_appointment_receptionist,hospital.appointment receptionist,hospital.appointment,hospital.group_hospital_receptionist,cru,
+access_hospital_appointment_doctor,hospital.appointment doctor,hospital.appointment,hospital.group_hospital_doctor,ru,"[('doctor_id.user_id', '=', user.id)]"
+access_hospital_appointment_manager,hospital.appointment manager,hospital.appointment,hospital.group_hospital_manager,crud,
+access_hospital_appointment_company,hospital.appointment company,hospital.appointment,,crud,"[('company_id', 'in', company_ids)]"
+access_hospital_prescription_line_receptionist,hospital.prescription.line receptionist,hospital.prescription.line,hospital.group_hospital_receptionist,r,
+access_hospital_prescription_line_doctor,hospital.prescription.line doctor,hospital.prescription.line,hospital.group_hospital_doctor,crud,"[('appointment_id', 'access', 'write')]"
+access_hospital_prescription_line_manager,hospital.prescription.line manager,hospital.prescription.line,hospital.group_hospital_manager,crud,
+access_hospital_appointment_reschedule_receptionist,hospital.appointment.reschedule receptionist,hospital.appointment.reschedule,hospital.group_hospital_receptionist,crud,

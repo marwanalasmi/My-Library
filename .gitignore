@@ -1,6 +1,16 @@
-# Obsidian workspace
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
+# Obsidian (local editor settings, not part of the library)
+.obsidian/
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+
+# Odoo / secrets
+odoo.conf
+.env
+.env.*
+*.log
 
 # OS files
 .DS_Store

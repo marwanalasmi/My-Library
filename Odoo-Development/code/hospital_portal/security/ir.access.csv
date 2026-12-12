@@ -1,0 +1,3 @@
+id,name,model_id,group_id/id,operation,domain
+access_hospital_appointment_portal,hospital.appointment portal,hospital.appointment,base.group_portal,r,"[('patient_id.partner_id', '=', user.partner_id.id)]"
+access_hospital_patient_portal,hospital.patient portal,hospital.patient,base.group_portal,r,"[('partner_id', '=', user.partner_id.id)]"

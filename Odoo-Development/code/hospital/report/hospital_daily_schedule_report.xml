@@ -1,0 +1,54 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_daily_schedule" model="ir.actions.report">
+        <field name="name">Daily Schedule</field>
+        <field name="model">hospital.doctor</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hospital.report_daily_schedule</field>
+        <field name="print_report_name">'Schedule - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_hospital_doctor"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_daily_schedule">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-set="appointments" t-value="appointments_by_doctor[doc]"/>
+                <t t-call="web.external_layout">
+                    <div class="page">
+                        <h2 t-field="doc.name"/>
+                        <p>
+                            <span t-out="', '.join(doc.specialty_ids.mapped('name'))"/>
+                            <span class="float-end" t-out="today"/>
+                        </p>
+                        <table class="table table-sm mt-3" t-if="appointments">
+                            <thead>
+                                <tr>
+                                    <th>Time</th>
+                                    <th>Reference</th>
+                                    <th>Patient</th>
+                                    <th class="text-end">Age</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                <tr t-foreach="appointments" t-as="appointment">
+                                    <td><span t-field="appointment.start" t-options='{"widget": "datetime", "time_only": True}'/></td>
+                                    <td><span t-field="appointment.name"/></td>
+                                    <td><span t-field="appointment.patient_id"/></td>
+                                    <td class="text-end" t-out="appointment.patient_id.age"/>
+                                    <td><span t-field="appointment.state"/></td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <p t-else="" class="mt-3 text-muted">No appointments today.</p>
+                        <p t-if="appointments" class="mt-3">
+                            <strong t-out="len(appointments)"/> appointment(s),
+                            <strong t-out="'%.2f' % sum(appointments.mapped('duration'))"/> hour(s).
+                        </p>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+</odoo>

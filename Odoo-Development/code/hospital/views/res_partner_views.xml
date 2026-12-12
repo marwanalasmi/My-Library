@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="res_partner_view_form_inherit_hospital" model="ir.ui.view">
+        <field name="name">res.partner.form.inherit.hospital</field>
+        <field name="model">res.partner</field>
+        <field name="inherit_id" ref="base.view_partner_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//div[@name='button_box']" position="inside">
+                <button name="action_view_patients" type="object"
+                        class="oe_stat_button" icon="group"
+                        invisible="not patient_count"
+                        groups="hospital.group_hospital_receptionist,hospital.group_hospital_doctor">
+                    <field name="patient_count" widget="statinfo" string="Patient Files"/>
+                </button>
+            </xpath>
+        </field>
+    </record>
+</odoo>

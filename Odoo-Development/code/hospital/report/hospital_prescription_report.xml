@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<odoo>
+    <record id="action_report_prescription" model="ir.actions.report">
+        <field name="name">Prescription</field>
+        <field name="model">hospital.appointment</field>
+        <field name="report_type">qweb-pdf</field>
+        <field name="report_name">hospital.report_prescription</field>
+        <field name="print_report_name">'Prescription - %s' % object.name</field>
+        <field name="binding_model_id" ref="model_hospital_appointment"/>
+        <field name="binding_type">report</field>
+    </record>
+
+    <template id="report_prescription_document">
+        <t t-call="web.external_layout">
+            <div class="page">
+                <h2>Prescription <span t-field="doc.name"/></h2>
+
+                <div class="row mt-4">
+                    <div class="col-6">
+                        <strong>Patient:</strong> <span t-field="doc.patient_id"/><br/>
+                        <strong>Age:</strong> <span t-out="doc.patient_id.age"/><br/>
+                        <strong>Visits:</strong> <span t-out="visit_counts.get(doc.patient_id, 0)"/>
+                    </div>
+                    <div class="col-6 text-end">
+                        <strong>Doctor:</strong> <span t-field="doc.doctor_id"/><br/>
+                        <strong>Date:</strong> <span t-field="doc.start" t-options='{"widget": "date"}'/>
+                    </div>
+                </div>
+
+                <table class="table table-sm mt-4" t-if="doc.prescription_line_ids">
+                    <thead>
+                        <tr>
+                            <th>#</th>
+                            <th>Medicine</th>
+                            <th>Dosage</th>
+                            <th class="text-end">Duration (days)</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr t-foreach="doc.prescription_line_ids" t-as="line">
+                            <td t-out="line_index + 1"/>
+                            <td><span t-field="line.medicine"/></td>
+                            <td><span t-field="line.dosage"/></td>
+                            <td class="text-end"><span t-field="line.duration_days"/></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-else="" class="mt-4 text-muted">No medicine prescribed.</p>
+
+                <div t-if="doc.doctor_note" class="mt-4" groups="hospital.group_hospital_doctor">
+                    <strong>Notes:</strong>
+                    <p t-field="doc.doctor_note"/>
+                </div>
+            </div>
+        </t>
+    </template>
+
+    <template id="report_prescription">
+        <t t-call="web.html_container">
+            <t t-foreach="docs" t-as="doc">
+                <t t-call="hospital.report_prescription_document" t-lang="doc.patient_id.partner_id.lang"/>
+            </t>
+        </t>
+    </template>
+</odoo>
