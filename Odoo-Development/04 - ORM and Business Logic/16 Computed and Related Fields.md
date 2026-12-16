@@ -32,7 +32,7 @@ status: complete
 
 ليست كل البيانات في النظام مدخلة من المستخدم. فعمر المريض يُشتق من تاريخ ميلاده، ووقت انتهاء الموعد يُشتق من بدايته ومدته، وهاتف المريض موجود أصلًا في الـ Contact المرتبط به. وتخزين هذه القيم بإدخال يدوي يعرضها للتناقض مع مصادرها، وهو ما يناقض مبدأ الـ Single Source of Truth الذي عرضه الفصل 01.
 
-يعرض هذا الفصل ثلاث أدوات لاشتقاق القيم: الـ **Computed Fields** التي تُحسب من Fields أخرى، والـ **Related Fields** التي تعرض قيمة من سجل مرتبط، والـ **Onchange** الذي يستجيب لتعديلات المستخدم في الـ Form قبل الحفظ.
+يعرض هذا الفصل ثلاث أدوات لاشتقاق القيم: الـ **Computed Fields** التي تُحسب من Fields أخرى، والـ **Related Fields** التي تعرض قيمة من Record مرتبط، والـ **Onchange** الذي يستجيب لتعديلات المستخدم في الـ Form قبل الحفظ.
 
 ---
 
@@ -50,7 +50,7 @@ status: complete
 
 ## Computed Fields
 
-الـ **Computed Field** حقل لا يُدخل المستخدم قيمته، بل تُحسب بـ Method تُحدَّد في الخاصية `compute`:
+الـ **Computed Field** Field لا يُدخل المستخدم قيمته، بل تُحسب بـ Method تُحدَّد في الـ Attribute `compute`:
 
 ```python
 from dateutil.relativedelta import relativedelta
@@ -76,17 +76,17 @@ class HospitalPatient(models.Model):
 
 قواعد كتابة الـ Compute Method:
 
-- تُستدعى على Recordset قد يحتوي عدة سجلات، فتُكتب بحلقة كما شرح الفصل 13.
-- **يجب أن تعيّن قيمة لكل سجل في كل الحالات**، بما فيها الحالات التي لا تتوفر فيها البيانات، كما في الفرع `else` أعلاه. فإذا لم تُعيَّن قيمة لسجل، يرفع Odoo خطأً عند قراءته.
+- تُستدعى على Recordset قد يحتوي عدة Records، فتُكتب بـ Loop كما شرح الفصل 13.
+- **يجب أن تعيّن قيمة لكل Record في كل الحالات**، بما فيها الحالات التي لا تتوفر فيها البيانات، كما في الفرع `else` أعلاه. فإذا لم تُعيَّن قيمة لـ Record، يرفع Odoo خطأً عند قراءته.
 - يبدأ اسمها بـ `_compute_` وفق العرف المتبع، ويُتبع باسم الـ Field.
 
 ---
 
 ## Dependencies
 
-يحدد الـ Decorator المسمى `@api.depends` الـ Fields التي تعتمد عليها القيمة. ويستخدمها الـ ORM لمعرفة متى يعيد الحساب: كلما تغير Field منها، يُعلَّم الـ Computed Field على أنه يحتاج إعادة حساب في السجلات المتأثرة.
+يحدد الـ Decorator المسمى `@api.depends` الـ Fields التي تعتمد عليها القيمة. ويستخدمها الـ ORM لمعرفة متى يعيد الحساب: كلما تغير Field منها، يُعلَّم الـ Computed Field على أنه يحتاج إعادة حساب في الـ Records المتأثرة.
 
-وتقبل الـ Dependencies مسارات عبر العلاقات:
+وتقبل الـ Dependencies Paths عبر العلاقات:
 
 ```python
 # hospital.appointment
@@ -101,7 +101,7 @@ def _compute_done_count(self):
 ```
 
 > [!IMPORTANT]
-> الـ Dependency الناقصة لا تسبب خطأً ظاهرًا، بل تسبب قيمًا قديمة. فإذا اعتمد الحساب على `duration` ولم تُذكر في `@api.depends`، يبقى الـ Field المخزن على قيمته القديمة عند تعديل المدة. لذلك تُراجع الـ Dependencies بعد كل تعديل في الـ Compute Method: كل Field تقرؤه الـ Method يجب أن يظهر فيها.
+> الـ Dependency الناقصة لا تسبب خطأً ظاهرًا، بل تسبب قيمًا قديمة. فإذا اعتمد الحساب على `duration` ولم تُذكر في `@api.depends`، يبقى الـ Stored Field على قيمته القديمة عند تعديل المدة. لذلك تُراجع الـ Dependencies بعد كل تعديل في الـ Compute Method: كل Field تقرؤه الـ Method يجب أن يظهر فيها.
 
 وإذا اعتمدت القيمة على شيء في الـ Context، كاللغة أو الشركة الحالية، يُستخدم `@api.depends_context`:
 
@@ -115,14 +115,14 @@ def _compute_company_specific_value(self):
 
 ## ‏Stored وNon-stored
 
-الـ Computed Field **غير مخزن** افتراضيًا: لا عمود له في الـ Database، ويُحسب عند كل قراءة. وتجعله `store=True` مخزنًا: يُحسب عند تغير الـ Dependencies، وتُحفظ قيمته في عمود.
+الـ Computed Field **غير مخزن** افتراضيًا: لا Column له في الـ Database، ويُحسب عند كل قراءة. وتجعله `store=True` مخزنًا: يُحسب عند تغير الـ Dependencies، وتُحفظ قيمته في Column.
 
 | | Non-stored | Stored |
 |---|---|---|
 | وقت الحساب | عند كل قراءة | عند تغير الـ Dependencies |
 | البحث والترتيب والتجميع | غير ممكن افتراضيًا | ممكن، كأي Field |
 | الظهور في الـ Domains | لا، إلا بـ Search Method | نعم |
-| تكلفة القراءة | الحساب في كل مرة | قراءة عمود |
+| تكلفة القراءة | الحساب في كل مرة | قراءة Column |
 | تكلفة الكتابة | لا شيء | إعادة الحساب عند تغير الـ Dependencies |
 
 وتحدد طبيعة القيمة القرار في كثير من الحالات. فعمر المريض يتغير بمرور الزمن دون أن يتغير أي Field، فلا يصح تخزينه، لأن القيمة المخزنة لن يُعاد حسابها في يوم الميلاد. أما وقت انتهاء الموعد فلا يتغير إلا بتغير البداية أو المدة، ويُحتاج إليه في البحث عن التعارضات، فيُخزَّن.
@@ -147,7 +147,7 @@ def _compute_end(self):
 
 ### Inverse
 
-الـ Computed Field للقراءة فقط افتراضيًا. وتجعل الخاصية `inverse` تعديله ممكنًا، بـ Method تكتب القيمة الجديدة في الـ Fields التي اشتُق منها:
+الـ Computed Field للقراءة فقط افتراضيًا. وتجعل الـ Attribute `inverse` تعديله ممكنًا، بـ Method تكتب القيمة الجديدة في الـ Fields التي اشتُق منها:
 
 ```python
 end = fields.Datetime(compute="_compute_end", inverse="_inverse_end", store=True)
@@ -163,7 +163,7 @@ def _inverse_end(self):
 
 ### Search
 
-لا يمكن البحث في Computed Field غير مخزن، لأنه لا عمود له. وتتيح الخاصية `search` ذلك بـ Method تحوّل شرط البحث على الـ Field إلى Domain على Fields مخزنة:
+لا يمكن البحث في Computed Field غير مخزن، لأنه لا Column له. وتتيح الـ Attribute `search` ذلك بـ Method تحوّل شرط البحث على الـ Field إلى Domain على Stored Fields:
 
 ```python
 age = fields.Integer(compute="_compute_age", search="_search_age")
@@ -179,7 +179,7 @@ def _search_age(self, operator, value):
     return [("birth_date", ">" if operator == "<" else "<=", boundary)]
 ```
 
-تستقبل الـ Search Method الـ Operator والقيمة، وتُرجع Domain مكافئًا على Fields مخزنة. ويعمل هذا المثال على مرحلتين:
+تستقبل الـ Search Method الـ Operator والقيمة، وتُرجع Domain مكافئًا على Stored Fields. ويعمل هذا المثال على مرحلتين:
 
 1. يوحّد الـ Operators. فالعمر عدد صحيح، والشرط «العمر ≤ 64» يساوي «العمر < 65»، والشرط «العمر > 64» يساوي «العمر ≥ 65». فيبقى شكلان فقط: `<` و`>=`.
 2. يحوّل الشرط إلى تاريخ ميلاد. فمن عمره أقل من N وُلد بعد تاريخ اليوم مطروحًا منه N سنة، ومن عمره N أو أكثر وُلد في ذلك التاريخ أو قبله.
@@ -208,21 +208,21 @@ def _compute_duration(self):
         appointment.duration = appointment.doctor_id.appointment_duration or 0.5
 ```
 
-| الخاصية | الأثر |
+| الـ Attribute | الأثر |
 |---|---|
 | `store=True` | تُحفظ القيمة، بما فيها تعديل المستخدم |
 | `readonly=False` | يستطيع المستخدم تعديلها |
-| `precompute=True` | تُحسب القيمة قبل إدراج السجل في الـ Database لا بعده، فيُكتب السجل بأمر واحد بدل إدراج ثم تحديث. وتلزم إذا كان على الـ Field قيد في الـ Database، كـ `CHECK(duration > 0)` في الفصل 17 |
+| `precompute=True` | تُحسب القيمة قبل إدراج الـ Record في الـ Database لا بعده، فيُكتب الـ Record بأمر واحد بدل إدراج ثم تحديث. وتلزم إذا كان على الـ Field نفسه Constraint في الـ Database، كـ `CHECK(duration > 0)` في الفصل 17 |
 
 يُعاد حساب القيمة عند تغير الطبيب، فيُستبدل أي تعديل يدوي سابق. وهذا السلوك مقصود: تغيير الطبيب يعني أن المدة المقترحة تغيرت.
 
-وهذا النمط هو ما يوصي به Odoo لاقتراح القيم المشتقة من Fields أخرى، بدل الـ Onchange الذي يعرضه القسم التالي، لأنه يعمل في كل مسارات الإنشاء، لا في الـ Form وحدها.
+وهذا النمط هو ما يوصي به Odoo لاقتراح القيم المشتقة من Fields أخرى، بدل الـ Onchange الذي يعرضه القسم التالي، لأنه يعمل في كل Paths الإنشاء، لا في الـ Form وحدها.
 
 ---
 
 ## Related Fields
 
-الـ **Related Field** حالة خاصة من الـ Computed Field، تعرض قيمة Field في سجل مرتبط:
+الـ **Related Field** حالة خاصة من الـ Computed Field، تعرض قيمة Field في Record مرتبط:
 
 ```python
 phone = fields.Char(related="partner_id.phone", readonly=False)
@@ -232,7 +232,7 @@ email = fields.Char(related="partner_id.email", readonly=False)
 يقرأ الـ Field القيمة من الـ Contact المرتبط بالمريض. وهو غير مخزن افتراضيًا، فالقيمة محفوظة في الـ Contact وحده، ولا تتناقض نسختان منها. وتجعله `readonly=False` قابلًا للتعديل، فيكتب التعديل في الـ Contact نفسه.
 
 > [!WARNING]
-> تعديل Related Field يكتب في السجل المرتبط. فإذا لم يكن للمريض Contact، يضيع التعديل دون رسالة خطأ، لأنه لا يوجد سجل يُكتب فيه. ولذلك سيُنشئ الفصل 18 Contact تلقائيًا لكل مريض جديد.
+> تعديل Related Field يكتب في الـ Record المرتبط. فإذا لم يكن للمريض Contact، يضيع التعديل دون رسالة خطأ، لأنه لا يوجد Record يُكتب فيه. ولذلك سيُنشئ الفصل 18 Contact تلقائيًا لكل مريض جديد.
 
 ويُخزَّن الـ Related Field بـ `store=True` عندما يُحتاج إلى البحث فيه أو التجميع بحسبه بكفاءة، مع قبول تكلفة تحديثه عند تغير المصدر.
 
@@ -240,7 +240,7 @@ email = fields.Char(related="partner_id.email", readonly=False)
 
 ## Onchange
 
-الـ **Onchange** Method تُنفَّذ في الـ Form عندما يغيّر المستخدم Field معينًا، قبل حفظ السجل. وتعمل على سجل مؤقت، أي سجل في الذاكرة يحمل قيم الـ Form الحالية ولم يُحفظ بعد، فقد لا يكون له `id` في الـ Database، وما تعيّنه من قيم يُعاد إلى الواجهة:
+الـ **Onchange** Method تُنفَّذ في الـ Form عندما يغيّر المستخدم Field معينًا، قبل حفظ الـ Record. وتعمل على Record مؤقت، أي Record في الذاكرة يحمل قيم الـ Form الحالية ولم يُحفظ بعد، فقد لا يكون له `id` في الـ Database، وما تعيّنه من قيم يُعاد إلى الواجهة:
 
 ```python
 @api.onchange("patient_id", "start")
@@ -265,15 +265,15 @@ def _onchange_patient_same_day(self):
         }
 ```
 
-يُرجع الـ Onchange قاموسًا فيه المفتاح `warning`، فتعرضه الواجهة للمستخدم. والقيمة `"type": "notification"` تعرضه إشعارًا جانبيًا يختفي وحده بدل نافذة تتطلب الإغلاق. وتُحسب حدود اليوم في هذا المثال بتوقيت UTC تبسيطًا، وهو كافٍ لتنبيه لا يمنع الحفظ. أما القواعد الملزمة فتُبنى بحسب توقيت المستخدم، كما شرح الفصل 15.
+يُرجع الـ Onchange Dictionary فيه الـ Key `warning`، فتعرضه الواجهة للمستخدم. والقيمة `"type": "notification"` تعرضه إشعارًا جانبيًا يختفي وحده بدل نافذة تتطلب الإغلاق. وتُحسب حدود اليوم في هذا المثال بتوقيت UTC تبسيطًا، وهو كافٍ لتنبيه لا يمنع الحفظ. أما القواعد الملزمة فتُبنى بحسب توقيت المستخدم، كما شرح الفصل 15.
 
-خصائص الـ Onchange:
+Attributes الـ Onchange:
 
-- **يعمل في الـ Form فقط.** لا يُنفَّذ عند الإنشاء من الكود أو من الـ API أو من الاستيراد.
-- **يعمل على سجل مؤقت.** لا يُستدعى فيه `create` أو `write` أو `unlink`، ويُعيَّن فيه ما يلزم من Fields مباشرة. ويُستخدم `self._origin` للوصول إلى السجل الأصلي عند تعديل سجل موجود.
-- **يستطيع إظهار تحذير** بإرجاع `dict` يحتوي المفتاح `warning`، دون أن يمنع الحفظ.
+- **يعمل في الـ Form فقط.** لا يُنفَّذ عند الإنشاء من الكود أو من الـ API أو من الـ Import.
+- **يعمل على Record مؤقت.** لا يُستدعى فيه `create` أو `write` أو `unlink`، ويُعيَّن فيه ما يلزم من Fields مباشرة. ويُستخدم `self._origin` للوصول إلى الـ Record الأصلي عند تعديل Record موجود.
+- **يستطيع إظهار تحذير** بإرجاع `dict` يحتوي الـ Key `warning`، دون أن يمنع الحفظ.
 
-ولأنه لا يعمل خارج الـ Form، فلا يُعتمد عليه في فرض قاعدة يجب أن تُطبَّق دائمًا. فالتحذير أعلاه مناسب للـ Onchange لأنه تنبيه للمستخدم، أما منع التعارض الفعلي فقيد يعرضه الفصل التالي.
+ولأنه لا يعمل خارج الـ Form، فلا يُعتمد عليه في فرض قاعدة يجب أن تُطبَّق دائمًا. فالتحذير أعلاه مناسب للـ Onchange لأنه تنبيه للمستخدم، أما منع التعارض الفعلي فConstraint يعرضه الفصل التالي.
 
 ---
 
@@ -282,10 +282,10 @@ def _onchange_patient_same_day(self):
 | الحالة | الأداة |
 |---|---|
 | قيمة تُشتق دائمًا من Fields أخرى | Computed Field |
-| قيمة مشتقة يُحتاج إلى البحث فيها أو التجميع بحسبها | ‏Computed Field مخزن |
+| قيمة مشتقة يُحتاج إلى البحث فيها أو التجميع بحسبها | ‏Stored Computed Field |
 | قيمة مشتقة تتغير مع الزمن دون تغير البيانات | ‏Computed Field غير مخزن، مع Search Method إذا لزم البحث |
-| عرض قيمة من سجل مرتبط | Related Field |
-| قيمة مقترحة يستطيع المستخدم تغييرها | ‏Computed Field مخزن مع `readonly=False` |
+| عرض قيمة من Record مرتبط | Related Field |
+| قيمة مقترحة يستطيع المستخدم تغييرها | ‏Stored Computed Field مع `readonly=False` |
 | تنبيه المستخدم أثناء إدخال البيانات | Onchange |
 | قاعدة يجب ألا تُخالف | ‏Constraint (الفصل 17) |
 
@@ -337,9 +337,9 @@ class HospitalPatient(models.Model):
             patient.appointment_count = counts.get(patient, 0)
 ```
 
-تحسب `relativedelta`، من مكتبة `dateutil` المثبتة مع Odoo، الفرق بين تاريخين بالسنوات والأشهر والأيام، فتُرجع `.years` عدد السنوات الكاملة. وتُرجع `_read_group` قائمة فيها Tuple لكل مجموعة: سجل المريض ثم عدد مواعيده، فيحوّلها `dict` إلى قاموس من المريض إلى العدد.
+تحسب `relativedelta`، من Library `dateutil` المثبتة مع Odoo، الفرق بين تاريخين بالسنوات والأشهر والأيام، فتُرجع `.years` عدد السنوات الكاملة. وتُرجع `_read_group` List فيها Tuple لكل مجموعة: Record المريض ثم عدد مواعيده، فيحوّلها `dict` إلى Dictionary من المريض إلى العدد.
 
-يُحسب `appointment_count` لكل المرضى في استعلام واحد، تطبيقًا لما عرضه الفصل 13 عن تجنب الـ N+1 Queries. وسيُستخدم في الفصل 18 لعرض عدد المواعيد على زر في شاشة المريض.
+يُحسب `appointment_count` لكل المرضى في Query واحد، تطبيقًا لما عرضه الفصل 13 عن تجنب الـ N+1 Queries. وسيُستخدم في الفصل 18 لعرض عدد المواعيد على زر في شاشة المريض.
 
 ### الطبيب والموعد
 
@@ -395,7 +395,7 @@ class HospitalAppointment(models.Model):
 <field name="phone" optional="show"/>
 ```
 
-وفي الـ Form، داخل المجموعة `identity`، بعد `birth_date` و`partner_id`:
+وفي الـ Form، داخل الـ Group `identity`، بعد `birth_date` و`partner_id`:
 
 ```xml
 <field name="age"/>
@@ -430,7 +430,7 @@ class HospitalAppointment(models.Model):
 .venv/bin/python odoo/odoo-bin -c config/odoo.conf -d hospital_dev -u hospital --stop-after-init
 ```
 
-يُنشئ التحديث عمود `end` في الجدول، ويحسب قيمته لكل المواعيد الموجودة، لأنه Field مخزن. أما `age` و`phone` و`email` فلا أعمدة لها في جدول المرضى. و`phone` و`email` Fields جديدة لم تكن في Model المريض من قبل، فبياناتهما محفوظة في الـ Contact المرتبط عبر `partner_id` منذ الفصل 12.
+يُنشئ التحديث Column `end` في الـ Table، ويحسب قيمته لكل المواعيد الموجودة، لأنه Stored Field. أما `age` و`phone` و`email` فلا Columns لها في Table المرضى. و`phone` و`email` Fields جديدة لم تكن في Model المريض من قبل، فبياناتهما محفوظة في الـ Contact المرتبط عبر `partner_id` منذ الفصل 12.
 
 يعمل هذا الـ Filter مع أن `age` غير مخزن، بفضل الـ Search Method.
 
@@ -438,12 +438,12 @@ class HospitalAppointment(models.Model):
 
 ## Summary
 
-- الـ Computed Field يُحسب بـ Method تعيّن قيمة لكل سجل في كل الحالات.
+- الـ Computed Field يُحسب بـ Method تعيّن قيمة لكل Record في كل الحالات.
 - ‏`@api.depends` يحدد متى يُعاد الحساب، والـ Dependency الناقصة تسبب قيمًا قديمة دون خطأ.
 - الـ Computed Field غير مخزن افتراضيًا، و`store=True` يتيح البحث والتجميع مقابل تكلفة إعادة الحساب.
 - القيم التي تتغير مع الزمن لا تُخزَّن، ويُضاف إليها Search Method عند الحاجة.
 - ‏`inverse` يجعل الـ Computed Field قابلًا للتعديل، و`readonly=False` مع `store=True` يجعل القيمة المحسوبة اقتراحًا قابلًا للتغيير.
-- الـ Related Field يعرض قيمة من سجل مرتبط دون نسخها، وتعديله يكتب في المصدر.
+- الـ Related Field يعرض قيمة من Record مرتبط دون نسخها، وتعديله يكتب في المصدر.
 - الـ Onchange يعمل في الـ Form فقط، ويناسب التنبيهات، ولا يُعتمد عليه في فرض القواعد.
 
 ---
@@ -455,13 +455,13 @@ class HospitalAppointment(models.Model):
 | Computed Field | ‏Field تُحسب قيمته بـ Method |
 | Compute Method | الـ Method التي تحسب قيمة الـ Computed Field |
 | Dependency | ‏Field تعتمد عليه القيمة المحسوبة، ويُعلن في `@api.depends` |
-| Stored Computed Field | ‏Computed Field تُحفظ قيمته في عمود |
+| Stored Computed Field | ‏Computed Field تُحفظ قيمته في Column |
 | Inverse Method | ‏Method تكتب تعديل الـ Computed Field في مصادره |
 | Search Method | ‏Method تحول شرطًا على Computed Field غير مخزن إلى Domain |
-| Precompute | حساب القيمة قبل إدراج السجل في الـ Database |
-| Related Field | ‏Field يعرض قيمة من سجل مرتبط |
+| Precompute | حساب القيمة قبل إدراج الـ Record في الـ Database |
+| Related Field | ‏Field يعرض قيمة من Record مرتبط |
 | Onchange | ‏Method تُنفذ في الـ Form عند تغيير Field قبل الحفظ |
-| `_origin` | السجل الأصلي في الـ Database عند العمل على سجل مؤقت في الـ Onchange |
+| `_origin` | الـ Record الأصلي في الـ Database عند العمل على Record مؤقت في الـ Onchange |
 
 ---
 
@@ -479,7 +479,7 @@ def _compute_age(self):
 ```
 
 > [!success]- الإجابة
-> لا تعيّن قيمة للمرضى الذين لا يملكون تاريخ ميلاد. والـ Compute Method يجب أن تعيّن قيمة لكل سجل، فيرفع Odoo خطأً عند قراءة `age` لهؤلاء المرضى. يُضاف فرع يعيّن `0`.
+> لا تعيّن قيمة للمرضى الذين لا يملكون تاريخ ميلاد. والـ Compute Method يجب أن تعيّن قيمة لكل Record، فيرفع Odoo خطأً عند قراءة `age` لهؤلاء المرضى. يُضاف فرع يعيّن `0`.
 
 **2.** أُضيف إلى حساب `end` الـ Field المسمى `doctor_id.buffer_minutes` لإضافة فاصل بعد كل موعد، دون تعديل `@api.depends`. ما الأثر؟
 
@@ -494,7 +494,7 @@ def _compute_age(self):
 **4.** يريد مطور اقتراح طبيب الموعد تلقائيًا بحسب التخصص الذي يختاره موظف الاستقبال. هل يستخدم Onchange أم Computed Field؟ علّل.
 
 > [!success]- الإجابة
-> ‏Computed Field مخزن بـ `readonly=False`، يعتمد على التخصص. فهو يعمل في كل مسارات الإنشاء، بما فيها الكود والـ API والاستيراد، بينما يعمل الـ Onchange في الـ Form وحدها.
+> ‏Stored Computed Field بـ `readonly=False`، يعتمد على التخصص. فهو يعمل في كل Paths الإنشاء، بما فيها الكود والـ API والـ Import، بينما يعمل الـ Onchange في الـ Form وحدها.
 
 **5.** عدّل موظف الاستقبال هاتف مريض من شاشته، ثم فتح الـ Contact المرتبط به. ما القيمة التي يجدها؟ ولماذا؟
 
@@ -504,7 +504,7 @@ def _compute_age(self):
 **6.** لماذا لا يُستدعى `self.write(...)` داخل الـ Onchange؟
 
 > [!success]- الإجابة
-> لأن الـ Onchange يعمل على سجل مؤقت يمثل قيم الـ Form قبل الحفظ، وقد لا يكون السجل موجودًا في الـ Database أصلًا. تُعيَّن القيم مباشرة على `self`، فتعود إلى الواجهة، ويحفظها المستخدم مع السجل.
+> لأن الـ Onchange يعمل على Record مؤقت يمثل قيم الـ Form قبل الحفظ، وقد لا يكون الـ Record موجودًا في الـ Database أصلًا. تُعيَّن القيم مباشرة على `self`، فتعود إلى الواجهة، ويحفظها المستخدم مع الـ Record.
 
 ---
 

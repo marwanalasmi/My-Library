@@ -41,15 +41,15 @@ status: complete
 
 1. يختار نوع الـ View المناسب لحاجة كل مستخدم.
 2. يبني Kanban View ببطاقة مخصصة وتجميع افتراضي.
-3. يبني Calendar View يعرض السجلات الزمنية ويتيح إنشاءها وتعديلها.
+3. يبني Calendar View يعرض الـ Records الزمنية ويتيح إنشاءها وتعديلها.
 4. يبني Pivot View وGraph View لتحليل البيانات بأبعاد ومقاييس محددة.
-5. يستخدم الـ Widgets والتعبيرات الديناميكية لتحسين عرض الـ Fields.
+5. يستخدم الـ Widgets والـ Expressions الديناميكية لتحسين عرض الـ Fields.
 
 ---
 
 ## Kanban View
 
-يعرض الـ **Kanban View** السجلات بطاقات، مجمعة غالبًا في أعمدة بحسب Field، كالحالة أو المرحلة. ويناسب العمليات التي تمر بمراحل، إذ يرى المستخدم توزيع السجلات بين المراحل بنظرة واحدة، وينقل السجل بين الأعمدة بالسحب.
+يعرض الـ **Kanban View** الـ Records بطاقات، مجمعة غالبًا في Columns بحسب Field، كالحالة أو المرحلة. ويناسب العمليات التي تمر بمراحل، إذ يرى المستخدم توزيع الـ Records بين المراحل بنظرة واحدة، وينقل الـ Record بين الـ Columns بالسحب.
 
 ```xml
 <kanban default_group_by="state" sample="1">
@@ -68,23 +68,23 @@ status: complete
 </kanban>
 ```
 
-| العنصر أو الخاصية | الوظيفة |
+| الـ Element أو الـ Attribute | الوظيفة |
 |---|---|
-| ‏`<templates>` و`<t t-name="card">` | قالب البطاقة، ويُكتب بـ HTML وQWeb، وهو محرك القوالب الذي يعرضه الفصل 21 |
+| ‏`<templates>` و`<t t-name="card">` | Template البطاقة، ويُكتب بـ HTML وQWeb، وهو محرك الـ Templates الذي يعرضه الفصل 21 |
 | ‏`<field>` داخل البطاقة | عرض قيمة Field، مع إمكانية الـ Widgets والـ Classes |
-| ‏`<field>` خارج القالب | تحميل Field يحتاجه القالب في التعبيرات دون عرضه |
+| ‏`<field>` خارج الـ Template | تحميل Field يحتاجه الـ Template في الـ Expressions دون عرضه |
 | `default_group_by` | الـ Field الذي تُجمع البطاقات بحسبه افتراضيًا |
-| `sample="1"` | عرض بيانات نموذجية رمادية حين لا توجد سجلات، لتوضيح شكل الشاشة |
-| `quick_create="false"` | إلغاء الإنشاء السريع من أعلى العمود |
+| `sample="1"` | عرض بيانات نموذجية رمادية حين لا توجد Records، لتوضيح شكل الشاشة |
+| `quick_create="false"` | إلغاء الإنشاء السريع من أعلى الـ Column |
 
-وتُكتب البطاقة بـ Classes من **Bootstrap**، كـ `fw-bold` و`d-flex` و`text-muted`، وهي مكتبة CSS يعتمد عليها الـ Web Client. ولذلك يحتاج بناء بطاقات أكثر تعقيدًا إلى معرفة أساسيات HTML وCSS التي وردت ضمن المتطلبات المرحلية في الفصل 00.
+وتُكتب البطاقة بـ Classes من **Bootstrap**، كـ `fw-bold` و`d-flex` و`text-muted`، وهي CSS Library يعتمد عليها الـ Web Client. ولذلك يحتاج بناء بطاقات أكثر تعقيدًا إلى معرفة أساسيات HTML وCSS التي وردت ضمن المتطلبات المرحلية في الفصل 00.
 
 > [!NOTE]
-> تغيرت بنية قالب الـ Kanban في Odoo 18، فأصبح القالب `card` بدل `kanban-box`. والأمثلة المكتوبة لإصدارات سابقة تستخدم البنية القديمة.
+> تغيرت بنية Template الـ Kanban في Odoo 18، فأصبح الـ Template `card` بدل `kanban-box`. والأمثلة المكتوبة لإصدارات سابقة تستخدم البنية القديمة.
 
-### السحب بين الأعمدة
+### السحب بين الـ Columns
 
-عند التجميع بـ Field من نوع Selection أو Many2one، يستطيع المستخدم سحب البطاقة إلى عمود آخر، فيُكتب الـ Field بالقيمة الجديدة. وهذا يعني أن السحب يغير `state` مباشرة بـ `write`، متجاوزًا Methods الانتقال التي بناها الفصل 18 وقواعدها.
+عند التجميع بـ Field من نوع Selection أو Many2one، يستطيع المستخدم سحب البطاقة إلى Column آخر، فيُكتب الـ Field بالقيمة الجديدة. وهذا يعني أن السحب يغير `state` مباشرة بـ `write`، متجاوزًا Methods الانتقال التي بناها الفصل 18 وقواعدها.
 
 ولذلك يُمنع السحب عندما يكون الـ Field يمثل حالة لها قواعد انتقال:
 
@@ -98,7 +98,7 @@ status: complete
 
 ## Calendar View
 
-يعرض الـ **Calendar View** السجلات التي لها تاريخ على تقويم، بمقاييس اليوم والأسبوع والشهر:
+يعرض الـ **Calendar View** الـ Records التي لها تاريخ على تقويم، بمقاييس اليوم والأسبوع والشهر:
 
 ```xml
 <calendar date_start="start" date_stop="end" color="doctor_id"
@@ -109,19 +109,19 @@ status: complete
 </calendar>
 ```
 
-| الخاصية | الوظيفة |
+| الـ Attribute | الوظيفة |
 |---|---|
-| `date_start` | الـ Field الذي يحدد بداية الحدث، وهو إلزامي |
+| `date_start` | الـ Field الذي يحدد بداية الـ Event، وهو إلزامي |
 | `date_stop` | الـ Field الذي يحدد نهايته |
-| `all_day` | ‏Field من نوع Boolean يحدد الأحداث التي تشغل اليوم كاملًا |
-| `color` | ‏Field تُلوَّن الأحداث بحسب قيمته |
+| `all_day` | ‏Field من نوع Boolean يحدد الـ Events التي تشغل اليوم كاملًا |
+| `color` | ‏Field تُلوَّن الـ Events بحسب قيمته |
 | `mode` | المقياس الافتراضي: `day` أو `week` أو `month` |
-| `event_open_popup` | فتح الحدث في نافذة منبثقة بدل الانتقال إلى الـ Form |
-| `quick_create` | إنشاء الحدث بكتابة اسمه فقط عند النقر على التقويم |
+| `event_open_popup` | فتح الـ Event في نافذة منبثقة بدل الانتقال إلى الـ Form |
+| `quick_create` | إنشاء الـ Event بكتابة اسمه فقط عند النقر على التقويم |
 
-الـ Fields داخل العنصر تُعرض في بطاقة الحدث، والخاصية `filters="1"` على Field تضيف قائمة جانبية لتصفية الأحداث بحسب قيمه، كعرض مواعيد طبيب معين.
+الـ Fields داخل الـ Element تُعرض في بطاقة الـ Event، والـ Attribute `filters="1"` على Field تضيف قائمة جانبية لتصفية الـ Events بحسب قيمه، كعرض مواعيد طبيب معين.
 
-ويتيح التقويم إنشاء موعد بتحديد فترة، وتغيير وقته بالسحب، وتغيير مدته بتمديد الحدث. وكل ذلك يمر عبر `create` و`write`، فيخضع لقيد التعارض الذي بناه الفصل 17. فإذا سحب موظف الاستقبال موعدًا إلى وقت متعارض، تظهر رسالة القيد ويعود الحدث إلى مكانه.
+ويتيح التقويم إنشاء موعد بتحديد فترة، وتغيير وقته بالسحب، وتغيير مدته بتمديد الـ Event. وكل ذلك يمر عبر `create` و`write`، فيخضع لـ Constraint التعارض الذي بناه الفصل 17. فإذا سحب موظف الاستقبال موعدًا إلى وقت متعارض، تظهر رسالة الـ Constraint ويعود الـ Event إلى مكانه.
 
 وأُلغي `quick_create` في المثال، لأن الموعد يحتاج إلى مريض وطبيب، ولا يكفي اسمه لإنشائه.
 
@@ -129,7 +129,7 @@ status: complete
 
 ## Pivot View
 
-يعرض الـ **Pivot View** جدولًا تحليليًا يجمع السجلات في صفوف وأعمدة بحسب أبعاد، ويحسب مقاييس لكل خلية:
+يعرض الـ **Pivot View** Table تحليليًا يجمع الـ Records في Rows وColumns بحسب أبعاد، ويحسب مقاييس لكل خلية:
 
 ```xml
 <pivot sample="1">
@@ -141,17 +141,17 @@ status: complete
 
 | `type` | الدور |
 |---|---|
-| `row` | بُعد في الصفوف |
-| `col` | بُعد في الأعمدة |
+| `row` | بُعد في الـ Rows |
+| `col` | بُعد في الـ Columns |
 | `measure` | مقياس يُحسب لكل خلية |
 
-ويُضاف عدد السجلات (Count) مقياسًا تلقائيًا. وتحدد `interval` تجميع التواريخ: `day` أو `week` أو `month` أو `quarter` أو `year`. ويستطيع المستخدم بعد فتح الـ View تغيير الأبعاد والمقاييس، وتوسيع الصفوف إلى مستويات فرعية، وتصدير الجدول إلى Excel.
+ويُضاف عدد الـ Records (Count) مقياسًا تلقائيًا. وتحدد `interval` تجميع التواريخ: `day` أو `week` أو `month` أو `quarter` أو `year`. ويستطيع المستخدم بعد فتح الـ View تغيير الأبعاد والمقاييس، وتوسيع الـ Rows إلى مستويات فرعية، وتصدير الجدول إلى Excel.
 
-وتعتمد الـ Pivot View على التجميع في الـ Database عبر الـ Method المسماة `_read_group` التي عرضها الفصل 13. ولذلك لا يظهر فيها إلا الـ Fields المخزنة، وهو أحد أسباب تخزين بعض الـ Computed Fields كما شرح الفصل 16.
+وتعتمد الـ Pivot View على التجميع في الـ Database عبر الـ Method المسماة `_read_group` التي عرضها الفصل 13. ولذلك لا يظهر فيها إلا الـ Stored Fields، وهو أحد أسباب تخزين بعض الـ Computed Fields كما شرح الفصل 16.
 
 ### Aggregator
 
-يحدد الـ Field طريقة تجميعه في الـ Pivot والـ Graph والـ List المجمعة بالخاصية `aggregator`:
+يحدد الـ Field طريقة تجميعه في الـ Pivot والـ Graph والـ List المجمعة بالـ Attribute `aggregator`:
 
 ```python
 duration = fields.Float(..., aggregator="sum")
@@ -173,22 +173,22 @@ patient_age = fields.Integer(related="patient_id.age", aggregator="avg")
 </graph>
 ```
 
-| الخاصية | الوظيفة |
+| الـ Attribute | الوظيفة |
 |---|---|
 | `type` | ‏`bar` أو `line` أو `pie` |
 | `stacked` | تكديس الأعمدة بدل عرضها متجاورة |
 | ‏`<field>` دون `type` | بُعد للتجميع، والأول هو المحور الأفقي |
-| `<field type="measure">` | المقياس، والافتراضي عدد السجلات |
+| `<field type="measure">` | المقياس، والافتراضي عدد الـ Records |
 
-ويُجمع الـ Pivot والـ Graph عادة في Action واحد خاص بالتحليل، منفصل عن Action الاستخدام اليومي، ويُتاح في قائمة Reporting للمديرين.
+ويُجمع الـ Pivot والـ Graph عادة في Action واحد خاص بالتحليل، منفصل عن Action الاستخدام اليومي، ويُتاح في Menu Reporting للمديرين.
 
 ---
 
 ## ‏List View المتقدم
 
-### ‏Aggregates في الأعمدة
+### ‏Aggregates في الـ Columns
 
-تعرض الخاصية `sum` أو `avg` على عمود في الـ List مجموعه أو متوسطه أسفل الجدول، ولكل مجموعة عند التجميع:
+تعرض الـ Attribute `sum` أو `avg` على Column في الـ List مجموعه أو متوسطه أسفل الـ Table، ولكل مجموعة عند التجميع:
 
 ```xml
 <field name="duration" widget="float_time" sum="Total"/>
@@ -196,7 +196,7 @@ patient_age = fields.Integer(related="patient_id.age", aggregator="avg")
 
 ### Decorations
 
-تلوّن خصائص `decoration-*` الصف بحسب شرط:
+تلوّن Attributes `decoration-*` الـ Row بحسب شرط:
 
 ```xml
 <list decoration-info="state == 'draft'"
@@ -209,7 +209,7 @@ patient_age = fields.Integer(related="patient_id.age", aggregator="avg")
 
 ### Handle
 
-يتيح الـ Widget المسمى `handle` على Field باسم `sequence` ترتيب السجلات يدويًا بالسحب في القائمة، وهو السلوك الذي ذكره الفصل 09 للـ Field المحجوز `sequence`:
+يتيح الـ Widget المسمى `handle` على Field باسم `sequence` ترتيب الـ Records يدويًا بالسحب في القائمة، وهو السلوك الذي ذكره الفصل 09 للـ Field المحجوز `sequence`:
 
 ```xml
 <field name="sequence" widget="handle"/>
@@ -221,11 +221,11 @@ patient_age = fields.Integer(related="patient_id.age", aggregator="avg")
 
 | الـ Widget | النوع | العرض |
 |---|---|---|
-| `badge` | ‏Selection وMany2one | وسم ملون، ويقبل `decoration-*` |
+| `badge` | ‏Selection وMany2one | Tag ملون، ويقبل `decoration-*` |
 | `statusbar` | Selection | شريط الحالة (الفصل 18) |
 | `priority` | Selection | نجوم قابلة للضغط |
-| `many2many_tags` | Many2many | وسوم في سطر واحد |
-| `boolean_toggle` | Boolean | مفتاح تبديل |
+| `many2many_tags` | Many2many | Tags في سطر واحد |
+| `boolean_toggle` | Boolean | Toggle Switch |
 | `float_time` | Float | ساعات ودقائق |
 | `progressbar` | ‏Float وInteger | شريط تقدم |
 | ‏`phone` و`email` و`url` | Char | رابط قابل للضغط |
@@ -234,7 +234,7 @@ patient_age = fields.Integer(related="patient_id.age", aggregator="avg")
 | `statinfo` | رقمي | رقم وعنوان في Smart Button |
 | `radio` | ‏Selection وMany2one | أزرار اختيار |
 
-ويقبل كثير منها خيارات عبر الخاصية `options`، مثل `options="{'no_create': True}"` على Many2one الذي عرضه الفصل 12.
+ويقبل كثير منها خيارات عبر الـ Attribute `options`، مثل `options="{'no_create': True}"` على Many2one الذي عرضه الفصل 12.
 
 ---
 
@@ -242,23 +242,23 @@ patient_age = fields.Integer(related="patient_id.age", aggregator="avg")
 
 ### ‏`groups` على الـ Field في الـ View
 
-تُخفي الخاصية `groups` على `<field>` داخل الـ View العنصر عن غير المنتمين إلى الـ Groups المحددة:
+تُخفي الـ Attribute `groups` على `<field>` داخل الـ View الـ Element عن غير المنتمين إلى الـ Groups المحددة:
 
 ```xml
 <field name="doctor_note" groups="hospital.group_hospital_doctor"/>
 ```
 
-وهذا تقييد للواجهة فقط: الـ Field يبقى قابلًا للقراءة عبر الـ API لمن يملك صلاحية القراءة على الـ Model. أما تقييد الـ Field نفسه على مستوى الـ ORM فيكون بالخاصية `groups` في تعريف الـ Field في Python، وهو ما يعرضه الفصل 25.
+وهذا تقييد للواجهة فقط: الـ Field يبقى قابلًا للقراءة عبر الـ API لمن يملك Permission القراءة على الـ Model. أما تقييد الـ Field نفسه على مستوى الـ ORM فيكون بالـ Attribute `groups` في تعريف الـ Field في Python، وهو ما يعرضه الفصل 25.
 
 ### ‏`column_invisible` و`invisible`
 
-في الـ List View يُخفى العمود كله بـ `column_invisible`، لأن `invisible` تُقيَّم لكل صف على حدة فتخفي الخلية فقط:
+في الـ List View يُخفى الـ Column كله بـ `column_invisible`، لأن `invisible` تُقيَّم لكل Row على حدة فتخفي الخلية فقط:
 
 ```xml
 <field name="doctor_id" column_invisible="context.get('default_doctor_id')"/>
 ```
 
-يُخفي هذا التعبير عمود الطبيب عندما تُفتح القائمة من شاشة طبيب معين، إذ لا معنى لتكراره في كل صف.
+يُخفي هذا الـ Expression الـ Column الخاص بالطبيب عندما تُفتح القائمة من شاشة طبيب معين، إذ لا معنى لتكراره في كل Row.
 
 ---
 
@@ -354,7 +354,7 @@ priority = fields.Selection([("0", "Normal"), ("1", "Urgent")], default="0")
 <field name="view_mode">calendar,kanban,list,form</field>
 ```
 
-ويُضاف Menu باسم Reporting تحت القائمة الجذرية، مقيد بالمديرين، يفتح Action التحليل:
+ويُضاف Menu باسم Reporting تحت الـ Root Menu، مقيد بالمديرين، يفتح Action التحليل:
 
 **`custom-addons/hospital/views/hospital_menus.xml`**
 
@@ -400,10 +400,10 @@ priority = fields.Selection([("0", "Normal"), ("1", "Urgent")], default="0")
 ## Summary
 
 - لكل نوع View حاجة: Kanban للمراحل، وCalendar للمواعيد الزمنية، وPivot وGraph للتحليل.
-- قالب الـ Kanban يُكتب في `<t t-name="card">` بـ QWeb وBootstrap منذ Odoo 18.
+- Template الـ Kanban يُكتب في `<t t-name="card">` بـ QWeb وBootstrap منذ Odoo 18.
 - السحب في الـ Kanban يكتب الـ Field مباشرة، فيُمنع بـ `records_draggable="false"` عندما يمثل حالة لها قواعد.
-- الـ Calendar يحتاج `date_start`، ويُحدد `date_stop` نهاية الحدث، وتعديلاته تمر عبر `write` فتخضع للقيود.
-- الـ Pivot والـ Graph تعتمد على `_read_group`، فلا تعرض إلا الـ Fields المخزنة، وتحدد `aggregator` طريقة التجميع.
+- الـ Calendar يحتاج `date_start`، ويُحدد `date_stop` نهاية الـ Event، وتعديلاته تمر عبر `write` فتخضع للـ Constraints.
+- الـ Pivot والـ Graph تعتمد على `_read_group`، فلا تعرض إلا الـ Stored Fields، وتحدد `aggregator` طريقة التجميع.
 - الـ Decorations والـ Widgets والـ Aggregates تحسن عرض الـ List.
 - ‏`groups` على `<field>` في الـ View يقيد الواجهة فقط.
 
@@ -413,16 +413,16 @@ priority = fields.Selection([("0", "Normal"), ("1", "Urgent")], default="0")
 
 | المصطلح | التعريف |
 |---|---|
-| Kanban View | عرض السجلات بطاقات مجمعة في أعمدة |
-| Card Template | قالب البطاقة في الـ Kanban، ويُكتب بـ QWeb |
-| Calendar View | عرض السجلات الزمنية على تقويم |
-| Pivot View | جدول تحليلي بأبعاد ومقاييس |
+| Kanban View | عرض الـ Records بطاقات مجمعة في Columns |
+| Card Template | Template البطاقة في الـ Kanban، ويُكتب بـ QWeb |
+| Calendar View | عرض الـ Records الزمنية على تقويم |
+| Pivot View | Table تحليلي بأبعاد ومقاييس |
 | Graph View | رسم بياني للبيانات المجمعة |
-| Dimension | ‏Field تُجمع السجلات بحسبه في التحليل |
+| Dimension | ‏Field تُجمع الـ Records بحسبه في التحليل |
 | Measure | قيمة رقمية تُحسب لكل مجموعة |
 | Aggregator | طريقة تجميع الـ Field الرقمي، مثل `sum` و`avg` |
-| Decoration | تلوين الصف أو العنصر بحسب شرط |
-| Bootstrap | مكتبة CSS يعتمد عليها الـ Web Client |
+| Decoration | تلوين الـ Row أو الـ Element بحسب شرط |
+| Bootstrap | CSS Library يعتمد عليها الـ Web Client |
 
 ---
 
@@ -432,7 +432,7 @@ priority = fields.Selection([("0", "Normal"), ("1", "Urgent")], default="0")
 
 > [!success]- الإجابة
 > - أ) Calendar View بمقياس الأسبوع مع تصفية الطبيب.
-> - ب) Pivot View بالأطباء في الصفوف والأشهر في الأعمدة.
+> - ب) Pivot View بالأطباء في الـ Rows والأشهر في الـ Columns.
 > - ج) Kanban View مجمعة بحسب الحالة.
 
 **2.** لماذا مُنع السحب في Kanban المواعيد المجمعة بحسب الحالة؟
@@ -443,22 +443,22 @@ priority = fields.Selection([("0", "Normal"), ("1", "Urgent")], default="0")
 **3.** سحب موظف استقبال موعدًا في الـ Calendar إلى وقت يتداخل مع موعد آخر للطبيب نفسه. ماذا يحدث؟
 
 > [!success]- الإجابة
-> يُستدعى `write` على الموعد بالوقت الجديد، فيُفحص قيد التعارض لأن `start` من الـ Fields المذكورة فيه. يُرفع `ValidationError`، فتظهر الرسالة ويعود الحدث إلى وقته الأصلي.
+> يُستدعى `write` على الموعد بالوقت الجديد، فيُفحص Constraint التعارض لأن `start` من الـ Fields المذكورة فيه. يُرفع `ValidationError`، فتظهر الرسالة ويعود الـ Event إلى وقته الأصلي.
 
 **4.** أضاف مطور `patient_age` إلى الـ Pivot View مقياسًا، فلم يظهر في قائمة المقاييس. ما السبب؟
 
 > [!success]- الإجابة
-> ‏`patient_age` Related Field غير مخزن، والـ Pivot تعتمد على التجميع في الـ Database، فلا تعرض إلا الـ Fields المخزنة. ولأن العمر يتغير مع الزمن، فالأنسب تحليل الأعمار بـ Field مخزن آخر، كفئة عمرية تُحسب عند إنشاء الموعد.
+> ‏`patient_age` Related Field غير مخزن، والـ Pivot تعتمد على التجميع في الـ Database، فلا تعرض إلا الـ Stored Fields. ولأن العمر يتغير مع الزمن، فالأنسب تحليل الأعمار بـ Stored Field آخر، كفئة عمرية تُحسب عند إنشاء الموعد.
 
 **5.** ما الفرق بين `invisible="1"` و`column_invisible="1"` على Field في List View؟
 
 > [!success]- الإجابة
-> ‏`invisible` يُقيَّم لكل صف ويخفي الخلية، فيبقى العمود بعنوانه ظاهرًا. أما `column_invisible` فيخفي العمود كله.
+> ‏`invisible` يُقيَّم لكل Row ويخفي الخلية، فيبقى الـ Column بعنوانه ظاهرًا. أما `column_invisible` فيخفي الـ Column كله.
 
-**6.** أُخفي `doctor_note` عن موظفي الاستقبال بالخاصية `groups` في الـ Form. هل يمنعهم ذلك من قراءة ملاحظات الأطباء؟
+**6.** أُخفي `doctor_note` عن موظفي الاستقبال بالـ Attribute `groups` في الـ Form. هل يمنعهم ذلك من قراءة ملاحظات الأطباء؟
 
 > [!success]- الإجابة
-> لا. الخاصية في الـ View تقيد الواجهة فقط، ويبقى الـ Field قابلًا للقراءة عبر الـ API أو أي View أخرى لمن يملك صلاحية قراءة المواعيد. التقييد الفعلي يكون بالخاصية `groups` في تعريف الـ Field في Python.
+> لا. الـ Attribute في الـ View تقيد الواجهة فقط، ويبقى الـ Field قابلًا للقراءة عبر الـ API أو أي View أخرى لمن يملك Permission قراءة المواعيد. التقييد الفعلي يكون بالـ Attribute `groups` في تعريف الـ Field في Python.
 
 ---
 

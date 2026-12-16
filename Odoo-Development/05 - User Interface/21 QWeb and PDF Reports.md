@@ -14,7 +14,7 @@ status: complete
 - [[#Learning Objectives|Learning Objectives]]
 - [[#QWeb|QWeb]]
 - [[#QWeb Directives|QWeb Directives]]
-- [[#مكونات التقرير|مكونات التقرير]]
+- [[#Components التقرير|Components التقرير]]
 - [[#Report Action|Report Action]]
 - [[#Report Template|Report Template]]
 - [[#wkhtmltopdf|wkhtmltopdf]]
@@ -30,9 +30,9 @@ status: complete
 
 ## Introduction
 
-تحتاج المؤسسات إلى مستندات مطبوعة تخرج من النظام إلى العالم الخارجي: الفواتير، وعروض الأسعار، وأوامر الشراء، وفي المستشفى الوصفة الطبية التي يحملها المريض إلى الصيدلية. وتُبنى هذه المستندات في Odoo على شكل تقارير PDF تُولَّد من قوالب HTML.
+تحتاج المؤسسات إلى مستندات مطبوعة تخرج من النظام إلى العالم الخارجي: الفواتير، وعروض الأسعار، وأوامر الشراء، وفي المستشفى الوصفة الطبية التي يحملها المريض إلى الصيدلية. وتُبنى هذه المستندات في Odoo على شكل تقارير PDF تُولَّد من HTML Templates.
 
-يعرض هذا الفصل محرك القوالب **QWeb** الذي تُكتب به التقارير وصفحات الموقع، ومكونات التقرير في Odoo، وطريقة تحويله إلى PDF. ويحتاج هذا الفصل إلى معرفة أساسيات HTML وCSS، وهي من المتطلبات المرحلية التي حددها الفصل 00.
+يعرض هذا الفصل محرك الـ Templates **QWeb** الذي تُكتب به التقارير وصفحات الموقع، وComponents التقرير في Odoo، وطريقة تحويله إلى PDF. ويحتاج هذا الفصل إلى معرفة أساسيات HTML وCSS، وهي من المتطلبات المرحلية التي حددها الفصل 00.
 
 ---
 
@@ -40,19 +40,19 @@ status: complete
 
 بعد دراسة هذا الفصل يكون الطالب قادرًا على أن:
 
-1. يكتب قوالب QWeb بالـ Directives الأساسية للعرض والشروط والتكرار.
+1. يكتب QWeb Templates بالـ Directives الأساسية للعرض والشروط والتكرار.
 2. يعرّف Report Action ويربطه بـ Model ليظهر في قائمة Print.
-3. يبني قالب تقرير يستخدم الـ Layout الخاص بالشركة.
+3. يبني Template تقرير يستخدم الـ Layout الخاص بالشركة.
 4. يثبت `wkhtmltopdf` ويشخص مشكلاتها الشائعة.
-5. يمرر بيانات إضافية إلى القالب عبر Model خاص بالتقرير.
+5. يمرر بيانات إضافية إلى الـ Template عبر Model خاص بالتقرير.
 
 ---
 
 ## QWeb
 
-**‏QWeb** محرك القوالب في Odoo، ويُستخدم في التقارير، وصفحات الموقع والـ Portal، وبطاقات الـ Kanban التي عرضها الفصل 19، ومكونات الواجهة الأمامية. والقالب مستند XML يحتوي HTML، تُضاف إليه خصائص تبدأ بـ `t-` تسمى **Directives**، تتحكم في توليد المحتوى.
+**‏QWeb** محرك الـ Templates في Odoo، ويُستخدم في التقارير، وصفحات الموقع والـ Portal، وبطاقات الـ Kanban التي عرضها الفصل 19، وComponents الـ Frontend. والـ Template مستند XML يحتوي HTML، تُضاف إليه Attributes تبدأ بـ `t-` تسمى **Directives**، تتحكم في توليد المحتوى.
 
-ويُعرَّف قالب QWeb في ملفات البيانات بالعنصر `<template>`، وهو اختصار لإنشاء View من نوع QWeb كما ذكر الفصل 08:
+ويُعرَّف QWeb Template في ملفات البيانات بالـ Element `<template>`، وهو اختصار لإنشاء View من نوع QWeb كما ذكر الفصل 08:
 
 ```xml
 <template id="report_prescription_document">
@@ -70,8 +70,8 @@ status: complete
 
 | الـ Directive | الأثر |
 |---|---|
-| `t-out="expr"` | عرض قيمة تعبير، مع ترميز HTML لحماية الصفحة من المحتوى الضار |
-| `t-field="record.field"` | عرض Field بتنسيقه في Odoo: التواريخ بلغة المستخدم ومنطقته الزمنية، والمبالغ بعملتها، والـ Many2one باسم السجل |
+| `t-out="expr"` | عرض قيمة Expression، مع HTML Escaping لحماية الصفحة من المحتوى الضار |
+| `t-field="record.field"` | عرض Field بتنسيقه في Odoo: التواريخ بلغة المستخدم ومنطقته الزمنية، والمبالغ بعملتها، والـ Many2one باسم الـ Record |
 | `t-options='{"widget": "date"}'` | تخصيص طريقة عرض `t-field` |
 
 ```xml
@@ -80,17 +80,17 @@ status: complete
 <span t-out="doc.patient_id.age"/>                           <!-- raw value -->
 ```
 
-يُفضَّل `t-field` لعرض الـ Fields لأنه يطبق التنسيق المناسب للنوع واللغة. ويُستخدم `t-out` للقيم المحسوبة في القالب نفسه.
+يُفضَّل `t-field` لعرض الـ Fields لأنه يطبق التنسيق المناسب للنوع واللغة. ويُستخدم `t-out` للقيم المحسوبة في الـ Template نفسه.
 
 > [!IMPORTANT]
-> لا يقبل Odoo 20 الـ Directive المسمى `t-field` مباشرة على عناصر الجداول مثل `<td>` و`<th>`، ويرفض توليد التقرير برسالة `QWeb widgets do not work correctly on 'td' elements`. يوضع `t-field` على عنصر داخل الخلية:
+> لا يقبل Odoo 20 الـ Directive المسمى `t-field` مباشرة على Elements الـ Tables مثل `<td>` و`<th>`، ويرفض توليد التقرير برسالة `QWeb widgets do not work correctly on 'td' elements`. يوضع `t-field` على Element داخل الخلية:
 >
 > ```xml
 > <td><span t-field="line.medicine"/></td>
 > ```
 
 > [!NOTE]
-> كان الـ Directive المسمى `t-esc` يُستخدم للعرض في الإصدارات السابقة، و`t-raw` لعرض HTML دون ترميز. والـ Directive المعتمد منذ Odoo 15 هو `t-out`، ويعرض HTML دون ترميز فقط إذا كانت القيمة معلّمة بأنها آمنة، كقيم الـ Fields من نوع Html.
+> كان الـ Directive المسمى `t-esc` يُستخدم للعرض في الإصدارات السابقة، و`t-raw` لعرض HTML دون Escaping. والـ Directive المعتمد منذ Odoo 15 هو `t-out`، ويعرض HTML دون Escaping فقط إذا كانت القيمة معلّمة بأنها آمنة، كقيم الـ Fields من نوع Html.
 
 ### الشروط
 
@@ -109,16 +109,16 @@ status: complete
 </tr>
 ```
 
-يُنشئ `t-as="line"` متغيرًا لكل عنصر، ومعه متغيرات مساعدة مثل `line_index` للترتيب من الصفر، و`line_first` و`line_last` لأول عنصر وآخره.
+يُنشئ `t-as="line"` Variable لكل Element، ومعه Variables مساعدة مثل `line_index` للترتيب من الصفر، و`line_first` و`line_last` لأول Element وآخره.
 
-### المتغيرات والخصائص
+### الـ Variables والـ Attributes
 
 | الـ Directive | الأثر |
 |---|---|
-| `t-set="name" t-value="expr"` | تعريف متغير |
-| `t-att-class="expr"` | خاصية HTML قيمتها تعبير |
-| `t-attf-class="text-{{ expr }}"` | خاصية HTML بنص يتضمن تعبيرات |
-| `t-call="template_id"` | تضمين قالب آخر، ويُمرر إليه محتوى العنصر متغيرًا اسمه `0` |
+| `t-set="name" t-value="expr"` | تعريف Variable |
+| `t-att-class="expr"` | HTML Attribute قيمتها Expression |
+| `t-attf-class="text-{{ expr }}"` | HTML Attribute بنص يتضمن Expressions |
+| `t-call="template_id"` | تضمين Template آخر، ويُمرر إليه محتوى الـ Element على شكل Variable اسمه `0` |
 
 ```xml
 <span t-attf-class="badge text-bg-{{ 'success' if doc.state == 'done' else 'secondary' }}"
@@ -127,7 +127,7 @@ status: complete
 
 ---
 
-## مكونات التقرير
+## Components التقرير
 
 يتكون التقرير في Odoo من عنصرين:
 
@@ -138,10 +138,10 @@ graph LR
     A -->|binding_model_id| M["Print menu of the model"]
 ```
 
-*الشكل 21.1: مكونات التقرير في Odoo.*
+*الشكل 21.1: Components التقرير في Odoo.*
 
-- **‏Report Action:** يحدد الـ Model، ونوع المخرج، والقالب، واسم الملف، ويضيف التقرير إلى قائمة **Print** في شاشات الـ Model.
-- **‏Report Template:** قالب QWeb يحدد محتوى المستند.
+- **‏Report Action:** يحدد الـ Model، ونوع المخرج، والـ Template، واسم الملف، ويضيف التقرير إلى قائمة **Print** في شاشات الـ Model.
+- **‏Report Template:** QWeb Template يحدد محتوى المستند.
 
 ---
 
@@ -163,8 +163,8 @@ graph LR
 |---|---|
 | `model` | الـ Model الذي يُطبع منه التقرير |
 | `report_type` | ‏`qweb-pdf` لملف PDF، أو `qweb-html` لعرضه صفحة HTML، أو `qweb-text` لملف نصي |
-| `report_name` | الـ External ID الكامل للقالب الرئيسي |
-| `print_report_name` | تعبير Python لاسم الملف، ويتاح فيه السجل باسم `object` |
+| `report_name` | الـ External ID الكامل للـ Template الرئيسي |
+| `print_report_name` | Python Expression لاسم الملف، ويتاح فيه الـ Record باسم `object` |
 | ‏`binding_model_id` و`binding_type` | إضافة التقرير إلى قائمة Print في شاشات الـ Model |
 | `paperformat_id` | حجم الورق والهوامش، والافتراضي ما حددته الشركة |
 
@@ -174,13 +174,13 @@ graph LR
 http://127.0.0.1:8069/report/html/hospital.report_prescription/<appointment_id>
 ```
 
-وهي أسرع في التجريب، وتتيح فحص العناصر بأدوات المطور في المتصفح.
+وهي أسرع في التجريب، وتتيح فحص الـ Elements بأدوات المطور في المتصفح.
 
 ---
 
 ## Report Template
 
-يتبع القالب الرئيسي بنية ثابتة تستخدمها كل التقارير القياسية:
+يتبع الـ Template الرئيسي بنية ثابتة تستخدمها كل التقارير القياسية:
 
 ```xml
 <template id="report_prescription">
@@ -196,14 +196,14 @@ http://127.0.0.1:8069/report/html/hospital.report_prescription/<appointment_id>
 </template>
 ```
 
-| العنصر | الوظيفة |
+| الـ Element | الوظيفة |
 |---|---|
 | `web.html_container` | الإطار العام للمستند: HTML والـ CSS الخاصة بالتقارير |
-| `docs` | السجلات المطبوعة، ويمررها Odoo تلقائيًا |
-| `web.external_layout` | ترويسة الشركة وتذييلها: الشعار والعنوان وأرقام الصفحات، بحسب الـ Layout المختار في الإعدادات |
-| `<div class="page">` | محتوى الصفحة، ويُفصل كل سجل في صفحة مستقلة |
+| `docs` | الـ Records المطبوعة، ويمررها Odoo تلقائيًا |
+| `web.external_layout` | Header الشركة وتذييلها: الشعار والعنوان وأرقام الصفحات، بحسب الـ Layout المختار في الإعدادات |
+| `<div class="page">` | محتوى الصفحة، ويُفصل كل Record في صفحة مستقلة |
 
-ويحدد `web.external_layout` الشركة من الـ Field المسمى `company_id` في السجل إن وُجد، وإلا يستخدم الشركة الحالية. ويستطيع المستخدم تغيير شكل الترويسة والتذييل من **Settings ‣ Document Layout** دون أي تعديل في القالب.
+ويحدد `web.external_layout` الشركة من الـ Field المسمى `company_id` في الـ Record إن وُجد، وإلا يستخدم الشركة الحالية. ويستطيع المستخدم تغيير شكل الـ Header والتذييل من **Settings ‣ Document Layout** دون أي تعديل في الـ Template.
 
 وتُكتب تنسيقات المحتوى بـ Classes من Bootstrap، كما في بطاقات الـ Kanban، مثل `table` و`table-sm` و`text-end` و`mt-4`.
 
@@ -211,9 +211,9 @@ http://127.0.0.1:8069/report/html/hospital.report_prescription/<appointment_id>
 
 ## wkhtmltopdf
 
-يحوّل Odoo صفحة HTML الناتجة من القالب إلى PDF بأداة خارجية اسمها **wkhtmltopdf**. وهي لا تُثبَّت مع الـ Python Dependencies، ويحددها التوثيق الرسمي بالإصدار **0.12.6**.
+يحوّل Odoo صفحة HTML الناتجة من الـ Template إلى PDF بأداة خارجية اسمها **wkhtmltopdf**. وهي لا تُثبَّت مع الـ Python Dependencies، ويحددها التوثيق الرسمي بالإصدار **0.12.6**.
 
-وتتوفر حزم هذا الإصدار لأنظمة التشغيل المختلفة في صفحة الإصدارات الخاصة بالمشروع على GitHub (`wkhtmltopdf/packaging`). ويُختار منها الإصدار المبني بـ **patched Qt**، لأن الإصدارات غير المعدلة لا تدعم الترويسات والتذييلات المنفصلة التي تستخدمها تقارير Odoo.
+وتتوفر Packages هذا الإصدار لأنظمة التشغيل المختلفة في صفحة الإصدارات الخاصة بالمشروع على GitHub (`wkhtmltopdf/packaging`). ويُختار منها الإصدار المبني بـ **patched Qt**، لأن الإصدارات غير المعدلة لا تدعم الـ Headers والتذييلات المنفصلة التي تستخدمها تقارير Odoo.
 
 ```bash
 wkhtmltopdf --version
@@ -228,7 +228,7 @@ wkhtmltopdf 0.12.6 (with patched qt)
 | العَرَض | السبب |
 |---|---|
 | يُنزَّل التقرير HTML بدل PDF مع رسالة تفيد بعدم توفر wkhtmltopdf | الأداة غير مثبتة أو غير موجودة في الـ `PATH` |
-| ‏PDF دون ترويسة أو تذييل | إصدار دون patched Qt |
+| ‏PDF دون Header أو تذييل | إصدار دون patched Qt |
 | ‏PDF دون تنسيقات أو بصور مفقودة | لا تستطيع الأداة الوصول إلى الـ Server عبر الرابط المحدد في الإعداد `web.base.url` |
 
 والسبب الأخير شائع خلف الـ Proxies وفي الـ Containers: تطلب الأداة ملفات الـ CSS والصور من الـ Server عبر HTTP، فإذا كان الرابط المسجل في النظام غير قابل للوصول من داخل الـ Server نفسه، يخرج التقرير دون تنسيق. وسيعود الفصل 32 إلى هذا الإعداد في بيئة Production.
@@ -237,7 +237,7 @@ wkhtmltopdf 0.12.6 (with patched qt)
 
 ## Custom Report Values
 
-يمرر Odoo إلى القالب `docs` وبعض المتغيرات العامة. وإذا احتاج التقرير إلى بيانات محسوبة لا توجد في الـ Fields، كإحصاءات أو بيانات من Models أخرى، يُعرَّف `AbstractModel` خاص بالتقرير، اسمه `report.` متبوعًا باسم القالب:
+يمرر Odoo إلى الـ Template `docs` وبعض الـ Variables العامة. وإذا احتاج التقرير إلى بيانات محسوبة لا توجد في الـ Fields، كإحصاءات أو بيانات من Models أخرى، يُعرَّف `AbstractModel` خاص بالتقرير، اسمه `report.` متبوعًا باسم الـ Template:
 
 ```python
 from odoo import api, models
@@ -259,13 +259,13 @@ class ReportPrescription(models.AbstractModel):
         }
 ```
 
-يستدعي Odoo الـ Method المسماة `_get_report_values` عند توليد التقرير، ويمرر ما تُرجعه متغيراتٍ إلى القالب. ويُستخدم في المثال الـ Method المسماة `_get_visit_counts` التي بناها الفصل 13، وهي تحسب عدد زيارات كل مريض في استعلام واحد وتُرجع Dictionary مفتاحه سجل المريض وقيمته العدد، ولذلك يقرؤه القالب بـ `visit_counts.get(doc.patient_id, 0)`.
+يستدعي Odoo الـ Method المسماة `_get_report_values` عند توليد التقرير، ويمرر ما تُرجعه Variables إلى الـ Template. ويُستخدم في المثال الـ Method المسماة `_get_visit_counts` التي بناها الفصل 13، وهي تحسب عدد زيارات كل مريض في Query واحد وتُرجع Dictionary يكون الـ Key فيه Record المريض والقيمة العدد، ولذلك يقرؤه الـ Template بـ `visit_counts.get(doc.patient_id, 0)`.
 
 ---
 
 ## التقارير باللغة العربية
 
-يُولَّد التقرير بلغة المستخدم الذي يطبعه افتراضيًا. ويمكن توليده بلغة المريض، أو أي لغة أخرى، بالخاصية `t-lang` على استدعاء القالب الداخلي:
+يُولَّد التقرير بلغة المستخدم الذي يطبعه افتراضيًا. ويمكن توليده بلغة المريض، أو أي لغة أخرى، بالـ Attribute `t-lang` على استدعاء الـ Template الداخلي:
 
 ```xml
 <t t-foreach="docs" t-as="doc">
@@ -351,9 +351,9 @@ class ReportPrescription(models.AbstractModel):
 </odoo>
 ```
 
-ينقسم الملف إلى قالبين: القالب الرئيسي `report_prescription` الذي يذكره `report_name`، ويكرر على `docs`؛ والقالب الداخلي `report_prescription_document` الذي يبني صفحة سجل واحد. ويرى القالب الداخلي المتغيرين `doc` و`visit_counts` لأن `t-call` يمرر إلى القالب المستدعى المتغيرات المعرّفة في موضع الاستدعاء. وهذا الفصل بين القالبين هو ما يسمح بتطبيق `t-lang` على كل سجل بلغته.
+ينقسم الملف إلى Templates اثنين: الـ Template الرئيسي `report_prescription` الذي يذكره `report_name`، ويكرر على `docs`؛ والـ Template الداخلي `report_prescription_document` الذي يبني صفحة Record واحد. ويرى الـ Template الداخلي الـ Variables `doc` و`visit_counts` لأن `t-call` يمرر إلى الـ Template المستدعى الـ Variables المعرّفة في موضع الاستدعاء. وهذا الفصل بين الـ Templates الاثنين هو ما يسمح بتطبيق `t-lang` على كل Record بلغته.
 
-تظهر ملاحظات الطبيب في التقرير للأطباء وحدهم، بالخاصية `groups` على العنصر، وهي تعمل في قوالب QWeb كما تعمل في الـ Views. فإذا طبع موظف الاستقبال الوصفة ليعطيها للمريض، خرجت دون الملاحظات الداخلية. وتصبح هذه الخاصية ضرورية في الفصل 25، حين يُقيَّد الـ Field نفسه بالأطباء، فلا يستطيع غيرهم قراءته أصلًا.
+تظهر ملاحظات الطبيب في التقرير للأطباء وحدهم، بالـ Attribute `groups` على الـ Element، وهي تعمل في QWeb Templates كما تعمل في الـ Views. فإذا طبع موظف الاستقبال الوصفة ليعطيها للمريض، خرجت دون الملاحظات الداخلية. وتصبح هذه الـ Attribute ضرورية في الفصل 25، حين يُقيَّد الـ Field نفسه بالأطباء، فلا يستطيع غيرهم قراءته أصلًا.
 
 **`custom-addons/hospital/report/hospital_prescription_report.py`**
 
@@ -373,7 +373,7 @@ from . import report
 from . import wizard
 ```
 
-ويُضاف ملف القالب إلى قائمة `data` في الـ Manifest بعد ملفات الـ Views:
+ويُضاف ملف الـ Template إلى قائمة `data` في الـ Manifest بعد ملفات الـ Views:
 
 ```python
 "report/hospital_prescription_report.xml",
@@ -389,12 +389,12 @@ from . import wizard
 
 ## Summary
 
-- ‏QWeb محرك القوالب في Odoo، والقالب HTML تتحكم فيه Directives تبدأ بـ `t-`.
-- ‏`t-field` يعرض الـ Fields بتنسيقها، و`t-out` يعرض قيمة تعبير مع ترميز HTML.
-- ‏`t-if` و`t-foreach` و`t-set` و`t-call` للشروط والتكرار والمتغيرات والتضمين.
-- يتكون التقرير من Report Action يحدد الـ Model والقالب، وقالب يستدعي `web.html_container` و`web.external_layout`.
-- يحول `wkhtmltopdf` بإصداره 0.12.6 المبني بـ patched Qt القالب إلى PDF، ويحتاج إلى الوصول إلى الـ Server عبر `web.base.url`.
-- يُمرَّر إلى القالب بيانات إضافية بـ `AbstractModel` اسمه `report.<template_id>`.
+- ‏QWeb محرك الـ Templates في Odoo، والـ HTML Template تتحكم فيه Directives تبدأ بـ `t-`.
+- ‏`t-field` يعرض الـ Fields بتنسيقها، و`t-out` يعرض قيمة Expression مع HTML Escaping.
+- ‏`t-if` و`t-foreach` و`t-set` و`t-call` للشروط والتكرار والـ Variables والتضمين.
+- يتكون التقرير من Report Action يحدد الـ Model والـ Template، وTemplate يستدعي `web.html_container` و`web.external_layout`.
+- يحول `wkhtmltopdf` بإصداره 0.12.6 المبني بـ patched Qt الـ Template إلى PDF، ويحتاج إلى الوصول إلى الـ Server عبر `web.base.url`.
+- يُمرَّر إلى الـ Template بيانات إضافية بـ `AbstractModel` اسمه `report.<template_id>`.
 - تُطبع التقارير بلغة محددة بـ `t-lang`، وتُعرض العربية من اليمين إلى اليسار بوجود `rtlcss`.
 
 ---
@@ -403,12 +403,12 @@ from . import wizard
 
 | المصطلح | التعريف |
 |---|---|
-| QWeb | محرك القوالب في Odoo |
-| Directive | خاصية تبدأ بـ `t-` تتحكم في توليد القالب |
-| Template | قالب QWeb يُعرَّف بالعنصر `<template>` |
-| Report Action | سجل `ir.actions.report` يعرّف التقرير |
-| External Layout | الترويسة والتذييل الخاصان بالشركة في التقارير |
-| `docs` | السجلات التي يُطبع لها التقرير |
+| QWeb | محرك الـ Templates في Odoo |
+| Directive | Attribute تبدأ بـ `t-` تتحكم في توليد الـ Template |
+| Template | QWeb Template يُعرَّف بالـ Element `<template>` |
+| Report Action | Record `ir.actions.report` يعرّف التقرير |
+| External Layout | الـ Header والتذييل الخاصان بالشركة في التقارير |
+| `docs` | الـ Records التي يُطبع لها التقرير |
 | wkhtmltopdf | أداة تحول HTML إلى PDF |
 | Paper Format | حجم الورق والهوامش (`report.paperformat`) |
 | Report Model | ‏`AbstractModel` يحسب بيانات إضافية للتقرير |
@@ -427,7 +427,7 @@ from . import wizard
 > [!success]- الإجابة
 > أن `wkhtmltopdf` مثبتة على الـ Server، وموجودة في الـ `PATH` الخاص بالعملية التي تشغّل Odoo، وأن إصدارها 0.12.6. يُتحقق بـ `wkhtmltopdf --version` من الـ Terminal نفسه.
 
-**3.** خرج التقرير PDF دون أي تنسيق، وبجدول بلا حدود، مع أن نسخة HTML على الرابط `/report/html/...` تظهر سليمة. ما السبب المحتمل؟
+**3.** خرج التقرير PDF دون أي تنسيق، وبـ Table بلا حدود، مع أن نسخة HTML على الرابط `/report/html/...` تظهر سليمة. ما السبب المحتمل؟
 
 > [!success]- الإجابة
 > لا تستطيع `wkhtmltopdf` تحميل ملفات الـ CSS من الـ Server، لأن الرابط المسجل في `web.base.url` غير قابل للوصول من داخل الـ Server، كأن يكون رابطًا عامًا خلف Proxy. المتصفح يصل إلى الملفات فتظهر نسخة HTML سليمة، بينما تفشل الأداة.
@@ -435,17 +435,17 @@ from . import wizard
 **4.** يريد مطور أن يعرض التقرير عدد الأدوية الموصوفة للمريض في كل مواعيده السابقة. أين يحسب هذا الرقم؟
 
 > [!success]- الإجابة
-> في الـ `AbstractModel` المسمى `report.hospital.report_prescription`، داخل `_get_report_values`، بتجميع واحد لكل المرضى المطبوعين، ثم يُمرر إلى القالب متغيرًا. حسابه داخل القالب بحلقة وبحث لكل موعد يسبب مشكلة N+1.
+> في الـ `AbstractModel` المسمى `report.hospital.report_prescription`، داخل `_get_report_values`، بتجميع واحد لكل المرضى المطبوعين، ثم يُمرر إلى الـ Template على شكل Variable. حسابه داخل الـ Template بـ Loop وبحث لكل موعد يسبب مشكلة N+1.
 
 **5.** ماذا تعني `line_index` في `<tr t-foreach="doc.prescription_line_ids" t-as="line">`؟ ولماذا يُضاف إليها `1` عند العرض؟
 
 > [!success]- الإجابة
-> ترتيب العنصر الحالي في التكرار، ويبدأ من الصفر. ويُضاف `1` ليبدأ الترقيم المعروض للمستخدم من واحد.
+> ترتيب الـ Element الحالي في التكرار، ويبدأ من الصفر. ويُضاف `1` ليبدأ الترقيم المعروض للمستخدم من واحد.
 
 **6.** طبع موظف استقبال يستخدم الواجهة بالإنجليزية وصفة لمريض لغته العربية. بأي لغة يخرج التقرير؟ ولماذا؟
 
 > [!success]- الإجابة
-> بالعربية، لأن القالب الداخلي يُستدعى بـ `t-lang="doc.patient_id.partner_id.lang"`، فيُولَّد بلغة الـ Contact المرتبط بالمريض، لا بلغة المستخدم.
+> بالعربية، لأن الـ Template الداخلي يُستدعى بـ `t-lang="doc.patient_id.partner_id.lang"`، فيُولَّد بلغة الـ Contact المرتبط بالمريض، لا بلغة المستخدم.
 
 ---
 

@@ -13,13 +13,13 @@ status: complete
 - [[#Introduction|Introduction]]
 - [[#Learning Objectives|Learning Objectives]]
 - [[#Integration Module|Integration Module]]
-- [[#نموذج الفاتورة في Odoo|نموذج الفاتورة في Odoo]]
+- [[#Model الفاتورة في Odoo|Model الفاتورة في Odoo]]
 - [[#ما يبقى في Accounting وما يُبنى في الـ Module|ما يبقى في Accounting وما يُبنى في الـ Module]]
 - [[#الـ Module المسمى hospital_account|الـ Module المسمى hospital_account]]
 - [[#سعر الكشف|سعر الكشف]]
 - [[#إنشاء الفاتورة|إنشاء الفاتورة]]
 - [[#حالة الدفع|حالة الدفع]]
-- [[#الصلاحيات|الصلاحيات]]
+- [[#الـ Permissions|الـ Permissions]]
 - [[#الواجهة|الواجهة]]
 - [[#Summary|Summary]]
 - [[#Key Terms|Key Terms]]
@@ -42,9 +42,9 @@ status: complete
 
 1. يقرر متى يُفصل التكامل مع Module قياسي في Integration Module مستقل.
 2. يصف بنية الفاتورة في Odoo والـ Fields الأساسية لإنشائها من الكود.
-3. يُنشئ فاتورة من سجل مخصص ويربطها به.
-4. يعرض حالة الدفع من الفاتورة في السجل المخصص دون تكرار البيانات.
-5. يحدد الصلاحيات المحاسبية اللازمة لمستخدمي الـ Custom Module.
+3. يُنشئ فاتورة من Record مخصص ويربطها به.
+4. يعرض حالة الدفع من الفاتورة في الـ Record المخصص دون تكرار البيانات.
+5. يحدد الـ Permissions المحاسبية اللازمة لمستخدمي الـ Custom Module.
 
 ---
 
@@ -66,9 +66,9 @@ graph BT
 
 ---
 
-## نموذج الفاتورة في Odoo
+## Model الفاتورة في Odoo
 
-تُخزَّن الفاتورة في Odoo في الـ Model المسمى `account.move`، وهو الـ Model نفسه الذي يُخزّن كل القيود المحاسبية. ويحدد نوع السجل الـ Field المسمى `move_type`:
+تُخزَّن الفاتورة في Odoo في الـ Model المسمى `account.move`، وهو الـ Model نفسه الذي يُخزّن كل القيود المحاسبية. ويحدد نوع الـ Record الـ Field المسمى `move_type`:
 
 | `move_type` | المعنى |
 |---|---|
@@ -101,7 +101,7 @@ graph BT
 | سعر الكشف | منتج من نوع Service في Accounting، بسعره وضريبته |
 | الضرائب | إعدادات Accounting، كما صنّفه Project 1 Configuration |
 | حساب الإجمالي والضرائب وأسطرها | `account.move` |
-| ترحيل الفاتورة وتسجيل الدفع | واجهة Accounting، بمستخدمين لهم صلاحيتها |
+| ترحيل الفاتورة وتسجيل الدفع | واجهة Accounting، بمستخدمين لهم الـ Permission الخاصة بها |
 | ربط الموعد بالفاتورة | `hospital_account` |
 | إنشاء الفاتورة من الموعد | `hospital_account` |
 | عرض حالة الدفع في الموعد | `hospital_account` |
@@ -259,7 +259,7 @@ class HospitalAppointment(models.Model):
 قرارات التصميم:
 
 - **فصل بناء القيم في `_prepare_invoice_values`:** يتيح لأي Module آخر توسيع قيم الفاتورة بالـ Override، كإضافة سطر لتحليل مخبري، دون إعادة كتابة منطق الإنشاء. وهذا نمط شائع في الـ Modules القياسية، كـ `_prepare_invoice` في المبيعات.
-- **إنشاء كل الفواتير باستدعاء واحد:** يمرر `create` قائمة قيم، فيُنشئ فواتير عدة مواعيد معًا، كما أوصى الفصل 13.
+- **إنشاء كل الفواتير باستدعاء واحد:** يمرر `create` List قيم، فيُنشئ فواتير عدة مواعيد معًا، كما أوصى الفصل 13.
 - **الفحص قبل الإنشاء:** لا تُنشأ أي فاتورة إذا كان أحد المواعيد غير مؤهل.
 - **المنتج وحده في السطر:** يأخذ Odoo السعر والضريبة والحساب من المنتج.
 - **الفاتورة مسودة:** تُنشأ بحالة `draft`، ويراجعها المحاسب ويرحّلها. فالترحيل قرار محاسبي، لا يتخذه الـ Module نيابة عن المستخدم.
@@ -272,9 +272,9 @@ class HospitalAppointment(models.Model):
 
 ---
 
-## الصلاحيات
+## الـ Permissions
 
-يحتاج موظف الاستقبال إلى صلاحية إنشاء الفواتير. ويمنحها الـ Group المسمى `account.group_account_invoice` في Odoo 20، وهو ما يظهر في الواجهة باسم Invoicing. فيُضاف إلى الـ Groups التي يتضمنها Group الاستقبال، من الـ Integration Module نفسه:
+يحتاج موظف الاستقبال إلى Permission إنشاء الفواتير. ويمنحها الـ Group المسمى `account.group_account_invoice` في Odoo 20، وهو ما يظهر في الواجهة باسم Invoicing. فيُضاف إلى الـ Groups التي يتضمنها Group الاستقبال، من الـ Integration Module نفسه:
 
 **`custom-addons/hospital_account/security/hospital_account_security.xml`**
 
@@ -287,7 +287,7 @@ class HospitalAppointment(models.Model):
 </odoo>
 ```
 
-يعدّل هذا السجل Group معرّفًا في `hospital`، بالإشارة إليه بالـ External ID الكامل. ويضيف `Command.link` الـ Group الجديد دون حذف ما يتضمنه الـ Group أصلًا. وبهذا لا يحمل `hospital` أي صلاحية محاسبية إذا ثُبّت وحده، وتُضاف الصلاحية عند تثبيت التكامل فقط.
+يعدّل هذا الـ Record Group معرّفًا في `hospital`، بالإشارة إليه بالـ External ID الكامل. ويضيف `Command.link` الـ Group الجديد دون حذف ما يتضمنه الـ Group أصلًا. وبهذا لا يحمل `hospital` أي Permission محاسبية إذا ثُبّت وحده، وتُضاف الـ Permission عند تثبيت التكامل فقط.
 
 ---
 
@@ -363,18 +363,18 @@ class HospitalAppointment(models.Model):
 *الشكل 24.3: الفاتورة الناتجة عن الموعد.*
 
 > [!TIP]
-> يُنشئ الـ XPath الثاني منطقة `button_box` كاملة قبل `oe_title`، لأن Form الموعد في `hospital` لا يحتوي هذه المنطقة. فإذا أُضيفت لاحقًا في `hospital`، يُعدَّل التعبير ليضيف الزر داخلها (`//div[@name='button_box']` مع `position="inside"`) بدل إنشاء منطقة ثانية.
+> يُنشئ الـ XPath الثاني منطقة `button_box` كاملة قبل `oe_title`، لأن Form الموعد في `hospital` لا يحتوي هذه المنطقة. فإذا أُضيفت لاحقًا في `hospital`، يُعدَّل الـ Expression ليضيف الزر داخلها (`//div[@name='button_box']` مع `position="inside"`) بدل إنشاء منطقة ثانية.
 
 ---
 
 ## Summary
 
 - يُفصل التكامل مع Module قياسي في Integration Module يعتمد على الـ Modules التي يربطها، فيبقى كل منها مستقلًا، ويُعلَّم بـ `auto_install`.
-- الفاتورة سجل في `account.move` بـ `move_type="out_invoice"`، وأسطرها في `invoice_line_ids`، وتُولد أسطر الضرائب تلقائيًا.
+- الفاتورة Record في `account.move` بـ `move_type="out_invoice"`، وأسطرها في `invoice_line_ids`، وتُولد أسطر الضرائب تلقائيًا.
 - تبقى الأسعار والضرائب والحسابات في Accounting، ولا يحسب الـ Custom Module أي مبلغ.
 - تُبنى قيم الفاتورة في Method منفصلة قابلة للتوسيع، وتُنشأ الفواتير مسودات يرحّلها المحاسب.
 - تُعرض حالة الدفع بـ Related Field من الفاتورة دون نسخها.
-- تُمنح الصلاحيات المحاسبية من الـ Integration Module بتعديل الـ Group الأصلي بـ `Command.link`.
+- تُمنح الـ Permissions المحاسبية من الـ Integration Module بتعديل الـ Group الأصلي بـ `Command.link`.
 
 ---
 
@@ -384,12 +384,12 @@ class HospitalAppointment(models.Model):
 |---|---|
 | Integration Module | ‏Module يربط بين Modules مستقلة ويعتمد عليهما |
 | `account.move` | الـ Model الذي يخزن الفواتير والقيود المحاسبية |
-| `move_type` | نوع السجل في `account.move` |
+| `move_type` | نوع الـ Record في `account.move` |
 | Invoice Line | سطر منتج أو خدمة في الفاتورة |
 | Service Product | منتج من نوع خدمة يُستخدم في الفوترة |
 | Post | ترحيل الفاتورة واعتمادها محاسبيًا |
 | Payment State | حالة دفع الفاتورة |
-| Prepare Method | ‏Method تبني قيم سجل قبل إنشائه، وتُصمم لتكون قابلة للتوسيع |
+| Prepare Method | ‏Method تبني قيم Record قبل إنشائه، وتُصمم لتكون قابلة للتوسيع |
 
 ---
 
@@ -420,10 +420,10 @@ class HospitalAppointment(models.Model):
 > [!success]- الإجابة
 > لا شيء. `payment_state` في الموعد Related Field غير مخزن، يقرأ القيمة من الفاتورة مباشرة عند كل عرض.
 
-**6.** ماذا يحدث لصلاحيات موظف الاستقبال المحاسبية إذا أُزيل `hospital_account`؟
+**6.** ماذا يحدث لـ Permissions موظف الاستقبال المحاسبية إذا أُزيل `hospital_account`؟
 
 > [!success]- الإجابة
-> تبقى كما هي. فالـ Module لم يُنشئ سجلًا جديدًا، بل عدّل حقلًا في سجل يملكه `hospital`، وإزالة الـ Module تحذف السجلات التي يملكها وحدها، ولا تُرجع القيم التي عدّلها في سجلات غيره. فيبقى `account.group_account_invoice` ضمن `implied_ids` لـ Group الاستقبال ما دام `account` مثبتًا. وإذا أريد التراجع عنه، تُكتب Function تُنفَّذ عند الإزالة بالمفتاح `uninstall_hook` في الـ Manifest، أو يُزال الرابط يدويًا. وقد جُرِّب هذا السلوك على Odoo 20.
+> تبقى كما هي. فالـ Module لم يُنشئ Record جديدًا، بل عدّل Field في Record يملكه `hospital`، وإزالة الـ Module تحذف الـ Records التي يملكها وحدها، ولا تُرجع القيم التي عدّلها في Records غيره. فيبقى `account.group_account_invoice` ضمن `implied_ids` لـ Group الاستقبال ما دام `account` مثبتًا. وإذا أريد التراجع عنه، تُكتب Function تُنفَّذ عند الإزالة بالـ Key `uninstall_hook` في الـ Manifest، أو يُزال الرابط يدويًا. وقد جُرِّب هذا السلوك على Odoo 20.
 
 ---
 

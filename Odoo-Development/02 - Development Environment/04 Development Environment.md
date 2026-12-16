@@ -12,7 +12,7 @@ status: complete
 
 - [[#Introduction|Introduction]]
 - [[#Learning Objectives|Learning Objectives]]
-- [[#مكونات الـ Development Environment|مكونات الـ Development Environment]]
+- [[#Components الـ Development Environment|Components الـ Development Environment]]
 - [[#Project Structure|Project Structure]]
 - [[#Fedora|Fedora]]
 - [[#Ubuntu|Ubuntu]]
@@ -30,7 +30,7 @@ status: complete
 
 ## Introduction
 
-يجهز هذا الفصل بيئة تطوير محلية لـ Odoo 20 Community على جهاز الطالب. والطريقة المعتمدة في المقرر، وهي الطريقة التي يوصي بها التوثيق الرسمي للمطورين، هي **Source Installation**: تحميل الـ Source Code الخاص بـ Odoo من GitHub وتشغيله مباشرة بـ Python، بدل تثبيته كحزمة جاهزة.
+يجهز هذا الفصل Development Environment محلية لـ Odoo 20 Community على جهاز الطالب. والطريقة المعتمدة في المقرر، وهي الطريقة التي يوصي بها التوثيق الرسمي للمطورين، هي **Source Installation**: تحميل الـ Source Code الخاص بـ Odoo من GitHub وتشغيله مباشرة بـ Python، بدل تثبيته كـ Package جاهزة.
 
 تتيح هذه الطريقة للمطور قراءة كود الـ Modules القياسية، ووضع Breakpoints داخلها، والعمل على أكثر من إصدار بنسخة مستقلة من الكود لكل إصدار، وتحديث الكود بآخر الإصلاحات. وهذه كلها أمور يحتاجها في كل فصل لاحق.
 
@@ -42,17 +42,17 @@ status: complete
 
 بعد دراسة هذا الفصل يكون الطالب قادرًا على أن:
 
-1. يعدد مكونات الـ Development Environment ووظيفة كل منها.
+1. يعدد Components الـ Development Environment ووظيفة كل منها.
 2. يثبت Python وPostgreSQL والأدوات المطلوبة بالإصدارات التي يدعمها Odoo 20، ويتحقق منها.
-3. ينشئ PostgreSQL Role مناسبًا لتشغيل Odoo، ويبرر الصلاحيات التي يمنحها له.
+3. ينشئ PostgreSQL Role مناسبًا لتشغيل Odoo، ويبرر الـ Permissions التي يمنحها له.
 4. يحمّل الـ Source Code الخاص بـ Odoo 20 وينشئ Virtual Environment يثبت فيه الـ Dependencies.
 5. يشخص أخطاء التثبيت الشائعة من رسائلها.
 
 ---
 
-## مكونات الـ Development Environment
+## Components الـ Development Environment
 
-| المكون | الإصدار المطلوب | الدور |
+| الـ Component | الإصدار المطلوب | الدور |
 |---|---|---|
 | Python | 3.12 إلى 3.14 | تشغيل الـ Odoo Server |
 | PostgreSQL | 16 أو أحدث | الـ Data Tier |
@@ -64,7 +64,7 @@ status: complete
 > [!IMPORTANT]
 > رفع Odoo 20 الحد الأدنى إلى **Python 3.12** و**PostgreSQL 16**. وأعلى إصدار Python مدعوم رسميًا هو 3.14، ومع أي إصدار أحدث يعمل Odoo لكنه يسجل تحذيرًا عند التشغيل بأن الإصدار غير مدعوم. هذه القيم مأخوذة من الملف `odoo/release.py` في الـ Source Code، وتستحق المراجعة عند العمل على أي إصدار آخر.
 
-**‏PostgreSQL Role.** لا يتصل Odoo بالـ Database باسم المطور، بل بحساب داخل PostgreSQL يسمى **Role**. يحتاج هذا الـ Role إلى صلاحية إنشاء Databases، لأن Odoo يُنشئ Database لكل بيئة أو تجربة، ولا يحتاج إلى صلاحيات الـ Superuser. وتقليل الصلاحيات هنا قرار أمني: أي ثغرة في Module لا تمنح المهاجم أكثر مما يملكه هذا الـ Role.
+**‏PostgreSQL Role.** لا يتصل Odoo بالـ Database باسم المطور، بل بحساب داخل PostgreSQL يسمى **Role**. يحتاج هذا الـ Role إلى Permission إنشاء Databases، لأن Odoo يُنشئ Database لكل بيئة أو تجربة، ولا يحتاج إلى Permissions الـ Superuser. وتقليل الـ Permissions هنا قرار أمني: أي ثغرة في Module لا تمنح المهاجم أكثر مما يملكه هذا الـ Role.
 
 ويجب التمييز بين ثلاثة حسابات ستظهر في هذا الباب:
 
@@ -104,7 +104,7 @@ sudo dnf install git python3.12 python3.12-devel
 python3.12 --version
 ```
 
-يُتوقع أن يبدأ الناتج بـ `Python 3.12`. وإذا لم تتوفر الحزمة `python3.12` في إصدار Fedora المستخدم، فاستخدم إصدارًا بين 3.12 و3.14 متاحًا في المستودعات، واستبدل اسمه في كل أوامر المقرر.
+يُتوقع أن يبدأ الناتج بـ `Python 3.12`. وإذا لم تتوفر الـ Package `python3.12` في إصدار Fedora المستخدم، فاستخدم إصدارًا بين 3.12 و3.14 متاحًا في المستودعات، واستبدل اسمه في كل أوامر المقرر.
 
 ### ‏2. Build Tools والـ Development Libraries
 
@@ -114,7 +114,7 @@ sudo dnf install gcc gcc-c++ make \
   libjpeg-turbo-devel zlib-devel libffi-devel openssl-devel
 ```
 
-الحزم المنتهية بـ `-devel` توفر الـ Headers التي تحتاجها Python Packages مثل `python-ldap` و`lxml` عند بنائها.
+الـ Packages المنتهية بـ `-devel` توفر الـ Headers التي تحتاجها Python Packages مثل `python-ldap` و`lxml` عند بنائها.
 
 ### 3. PostgreSQL
 
@@ -142,7 +142,7 @@ pg_isready
 
 الخطوات التالية لـ Ubuntu 24.04 LTS، الذي يأتي بـ Python 3.12 وPostgreSQL 16 كإصدارين افتراضيين.
 
-### 1. الأدوات والمكتبات
+### 1. الأدوات والـ Libraries
 
 ```bash
 sudo apt update
@@ -175,7 +175,7 @@ sudo -u postgres createuser -d -R -S "$USER"
 | `sudo -u postgres` | تنفيذ الأمر بحساب `postgres`، وهو المدير الافتراضي لـ PostgreSQL |
 | `-d` | السماح للـ Role بإنشاء Databases |
 | `-R` | منعه من إنشاء Roles أخرى |
-| `-S` | عدم منحه صلاحيات الـ Superuser |
+| `-S` | عدم منحه Permissions الـ Superuser |
 | `"$USER"` | اسم الـ Role، ويُستبدل تلقائيًا باسم مستخدم النظام الحالي |
 
 إنشاء Role باسم مستخدم النظام نفسه يسمح بالاتصال المحلي دون Password، لأن PostgreSQL يعتمد افتراضيًا على Linux لإثبات هوية المستخدم في الاتصالات المحلية، وهي طريقة تسمى **Peer Authentication**. وبذلك لا يحتاج ملف إعدادات Odoo إلى Password على Linux.
@@ -235,13 +235,13 @@ py -3.12 -m pip --version
 
 حمّل مثبت PostgreSQL **16 أو أحدث** من [postgresql.org](https://www.postgresql.org/download/windows/). وأثناء التثبيت:
 
-- أبقِ مكونات **PostgreSQL Server** و**pgAdmin 4** و**Command Line Tools** مفعلة.
+- أبقِ Components **PostgreSQL Server** و**pgAdmin 4** و**Command Line Tools** مفعلة.
 - اختر Password للمستخدم الإداري `postgres` واحتفظ بها.
 - أبقِ الـ Port على القيمة الافتراضية `5432`.
 
 ![PostgreSQL Components](../assets/development-environment/windows-postgresql-setup.png)
 
-*الشكل 4.3: مكونات تثبيت PostgreSQL.*
+*الشكل 4.3: Components تثبيت PostgreSQL.*
 
 إذا لم يتعرف PowerShell على الأمر `psql` بعد التثبيت، فأضف مجلد `bin` الخاص بـ PostgreSQL إلى الـ `PATH`. ويكون عادةً بالصيغة `C:\Program Files\PostgreSQL\<version>\bin`، حيث `<version>` رقم الإصدار المثبت.
 
@@ -271,7 +271,7 @@ pg_isready -h 127.0.0.1 -p 5432
 
 ![Role Privileges](../assets/development-environment/windows-pgadmin-role-privileges.png)
 
-*الشكل 4.6: صلاحيات الـ Role المسمى `odoo`.*
+*الشكل 4.6: Permissions الـ Role المسمى `odoo`.*
 
 6. احفظ الـ Role، ثم تحقق من الاتصال:
 
@@ -280,7 +280,7 @@ psql -h 127.0.0.1 -p 5432 -U odoo -W -d postgres -c "SELECT current_user, versio
 ```
 
 > [!CAUTION]
-> لا تستخدم الحساب الإداري `postgres` لتشغيل Odoo. فهو يملك صلاحيات كاملة على الـ Server، وأي ثغرة في Module ستمنح المهاجم هذه الصلاحيات.
+> لا تستخدم الحساب الإداري `postgres` لتشغيل Odoo. فهو يملك Permissions كاملة على الـ Server، وأي ثغرة في Module ستمنح المهاجم هذه الـ Permissions.
 
 ---
 
@@ -352,8 +352,8 @@ py -3.12 -m venv .venv
 
 | رسالة الخطأ | السبب | الحل |
 |---|---|---|
-| ‏`fatal error: lber.h: No such file or directory` مع `Failed building wheel for python-ldap` | ‏Headers مكتبة OpenLDAP غير مثبتة | ‏`openldap-devel` على Fedora، أو `libldap2-dev libsasl2-dev` على Ubuntu |
-| `Failed building wheel for psycopg2` | ‏Headers مكتبة PostgreSQL غير مثبتة | ‏`libpq-devel` على Fedora، أو `libpq-dev` على Ubuntu |
+| ‏`fatal error: lber.h: No such file or directory` مع `Failed building wheel for python-ldap` | ‏Headers Library OpenLDAP غير مثبتة | ‏`openldap-devel` على Fedora، أو `libldap2-dev libsasl2-dev` على Ubuntu |
+| `Failed building wheel for psycopg2` | ‏Headers PostgreSQL Library غير مثبتة | ‏`libpq-devel` على Fedora، أو `libpq-dev` على Ubuntu |
 | `Microsoft Visual C++ 14.0 or greater is required` | ‏Build Tools غير مثبتة على Windows | الخطوة 3 في قسم Windows |
 | ‏`ModuleNotFoundError` عند تشغيل Odoo | التشغيل بـ Python النظام بدل Python الـ `.venv` | استدعاء `.venv/bin/python` (أو `.\.venv\Scripts\python.exe` على Windows) بمسارها الكامل |
 
@@ -417,9 +417,9 @@ Odoo Server 20.0
 
 ## Summary
 
-- تعتمد بيئة التطوير على Source Installation، التي تتيح قراءة كود Odoo وتتبعه، والعمل على أكثر من إصدار بنسخة مستقلة لكل إصدار.
+- تعتمد الـ Development Environment على Source Installation، التي تتيح قراءة كود Odoo وتتبعه، والعمل على أكثر من إصدار بنسخة مستقلة لكل إصدار.
 - يحتاج Odoo 20 إلى Python من 3.12 إلى 3.14، وPostgreSQL 16 أو أحدث، وBuild Tools، و`rtlcss` للغة العربية.
-- يتصل Odoo بـ PostgreSQL عبر Role يملك صلاحية إنشاء Databases فقط. على Linux يحمل الـ Role اسم المستخدم ويتصل دون Password، وعلى Windows يُنشأ Role باسم `odoo` بـ Password.
+- يتصل Odoo بـ PostgreSQL عبر Role يملك Permission إنشاء Databases فقط. على Linux يحمل الـ Role اسم المستخدم ويتصل دون Password، وعلى Windows يُنشأ Role باسم `odoo` بـ Password.
 - يفصل تنظيم المشروع بين Odoo Source Code والـ Custom Modules والإعدادات والبيانات المولدة.
 - تُثبَّت الـ Dependencies داخل Virtual Environment، وتُستدعى Python منها بمسارها الكامل.
 
@@ -429,9 +429,9 @@ Odoo Server 20.0
 
 | المصطلح | التعريف |
 |---|---|
-| Source Installation | تشغيل Odoo من الـ Source Code مباشرة بدل حزمة جاهزة |
+| Source Installation | تشغيل Odoo من الـ Source Code مباشرة بدل Package جاهزة |
 | PostgreSQL Role | حساب داخل PostgreSQL يتصل به Odoo |
-| Superuser | ‏Role يملك كل الصلاحيات على PostgreSQL Server |
+| Superuser | ‏Role يملك كل الـ Permissions على PostgreSQL Server |
 | Peer Authentication | إثبات هوية الاتصال المحلي بالاعتماد على مستخدم نظام التشغيل |
 | Virtual Environment | بيئة Python مستقلة بـ Packages خاصة بمشروع واحد |
 | `requirements.txt` | ملف يحدد الـ Python Packages التي يحتاجها Odoo وإصداراتها |
@@ -444,7 +444,7 @@ Odoo Server 20.0
 
 ## Review Questions
 
-**1.** لماذا يُفضَّل الـ Source Installation على تثبيت Odoo كحزمة جاهزة في بيئة التطوير؟
+**1.** لماذا يُفضَّل الـ Source Installation على تثبيت Odoo كـ Package جاهزة في الـ Development Environment؟
 
 > [!success]- الإجابة
 > لأنها تتيح قراءة كود الـ Modules القياسية ووضع Breakpoints داخلها، والعمل على أكثر من إصدار بنسخة مستقلة لكل إصدار، وتحديث الكود بآخر الإصلاحات عبر Git.
@@ -454,10 +454,10 @@ Odoo Server 20.0
 > [!success]- الإجابة
 > الأمر يستخدم Python النظام وليس Python الموجودة في `.venv`. الـ Packages مثبتة داخل الـ Virtual Environment، ويُعرض محتواها بالأمر `.venv/bin/python -m pip list`.
 
-**3.** لماذا لا يُمنح الـ PostgreSQL Role الخاص بـ Odoo صلاحية Superuser؟
+**3.** لماذا لا يُمنح الـ PostgreSQL Role الخاص بـ Odoo Permission Superuser؟
 
 > [!success]- الإجابة
-> لأن Odoo يحتاج إلى إنشاء Databases فقط. منحه صلاحيات أكبر يعني أن أي ثغرة في Module أو في الإعدادات تمنح المهاجم تحكمًا كاملًا في PostgreSQL Server.
+> لأن Odoo يحتاج إلى إنشاء Databases فقط. منحه Permissions أكبر يعني أن أي ثغرة في Module أو في الإعدادات تمنح المهاجم تحكمًا كاملًا في PostgreSQL Server.
 
 **4.** على Linux، ظهرت الرسالة التالية عند الاتصال بـ PostgreSQL. ما السبب وما الحل؟
 

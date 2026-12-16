@@ -5,7 +5,7 @@
 | الجزء | الترخيص |
 |---|---|
 | الشرح والنصوص والمخططات والصور | [Creative Commons Attribution-NonCommercial-ShareAlike 4.0 International (CC BY-NC-SA 4.0)](https://creativecommons.org/licenses/by-nc-sa/4.0/) |
-| الكود المصدري: الـ Modules والأمثلة البرمجية والسكربتات | [GNU Lesser General Public License v3.0 (LGPL-3)](https://www.gnu.org/licenses/lgpl-3.0.html) |
+| الـ Source Code: الـ Modules والأمثلة البرمجية والـ Scripts | [GNU Lesser General Public License v3.0 (LGPL-3)](https://www.gnu.org/licenses/lgpl-3.0.html) |
 
 ## Content — CC BY-NC-SA 4.0
 

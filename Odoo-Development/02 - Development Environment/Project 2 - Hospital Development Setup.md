@@ -20,7 +20,7 @@ status: complete
 
 ## Overview
 
-يجهز هذا المشروع البنية التي سيُبنى عليها نظام المستشفى في بقية المقرر: بيئة تطوير تعمل، وDatabase مخصصة للمشروع، وGit Repository منظم، وأدوات تشغيل وتتبع جاهزة. ويُنجز بعد إتمام الفصول 04 إلى 06.
+يجهز هذا المشروع البنية التي سيُبنى عليها نظام المستشفى في بقية المقرر: Development Environment تعمل، وDatabase مخصصة للمشروع، وGit Repository منظم، وأدوات تشغيل وتتبع جاهزة. ويُنجز بعد إتمام الفصول 04 إلى 06.
 
 | الجزء | يعتمد على |
 |---|---|
@@ -36,7 +36,7 @@ status: complete
 
 - ‏Project Root باسم `odoo20-dev` بالتنظيم الذي حدده الفصل 04.
 - ‏Odoo 20 Community في `odoo/`، وVirtual Environment في `.venv/` اجتاز `pip check`.
-- ‏`rtlcss` مثبتة ومتاحة من سطر الأوامر.
+- ‏`rtlcss` مثبتة ومتاحة من الـ Command Line.
 
 ### 2. الـ Database
 
@@ -46,13 +46,13 @@ status: complete
 
 ### 3. الـ Repository
 
-- ‏Git Repository في Project Root، يتتبع فقط: `.gitignore`، و`config/odoo.conf.example`، و`.vscode/launch.json`، و`README.md`، وسكربت التشغيل (`run.sh` أو `run.ps1`)، ومجلد `docs/`، ومجلد `custom-addons/`. ولا يتتبع Git المجلدات الفارغة، فلن يظهر `custom-addons/` في الـ Repository إلا بعد إنشاء أول Module فيه في الفصل 07.
+- ‏Git Repository في Project Root، يتتبع فقط: `.gitignore`، و`config/odoo.conf.example`، و`.vscode/launch.json`، و`README.md`، وScript التشغيل (`run.sh` أو `run.ps1`)، ومجلد `docs/`، ومجلد `custom-addons/`. ولا يتتبع Git المجلدات الفارغة، فلن يظهر `custom-addons/` في الـ Repository إلا بعد إنشاء أول Module فيه في الفصل 07.
 - ملف `docs/design.md` الناتج عن Project 1.
 - ملف `README.md` في Project Root يشرح لمطور جديد خطوات تجهيز البيئة وتشغيل المشروع، مع الإحالة إلى ملف المثال بدل الإعدادات الحقيقية.
 
-### 4. سكربت التشغيل
+### 4. Script التشغيل
 
-سكربت يشغّل الـ Server على `hospital_dev` بأمر قصير، ويقبل اسم Module اختياريًا لتحديثه قبل التشغيل:
+Script يشغّل الـ Server على `hospital_dev` بأمر قصير، ويقبل اسم Module اختياريًا لتحديثه قبل التشغيل:
 
 - ‏`run.sh` على Linux، أو `run.ps1` على Windows.
 - ‏`./run.sh` يشغّل الـ Server فقط.
@@ -78,7 +78,7 @@ status: complete
 - [ ] مطور آخر يستطيع تجهيز البيئة باتباع `README.md` وحده.
 - [ ] لا يظهر في بداية الـ Logs تحذير عن `addons_path` إلا تحذير `custom-addons` الفارغ.
 - [ ] الواجهة العربية تُعرض من اليمين إلى اليسار بتنسيق سليم.
-- [ ] السكربت يعمل بالصيغتين، مع اسم Module وبدونه.
+- [ ] الـ Script يعمل بالصيغتين، مع اسم Module وبدونه.
 - [ ] الـ Breakpoint يتوقف، والتعديل من الـ Shell يظهر في الواجهة.
 
 ---
@@ -101,7 +101,7 @@ status: complete
 > exec .venv/bin/python odoo/odoo-bin "${ARGS[@]}"
 > ```
 >
-> يُمنح صلاحية التنفيذ مرة واحدة بالأمر `chmod +x run.sh`.
+> يُمنح Permission التنفيذ مرة واحدة بالأمر `chmod +x run.sh`.
 
 > [!success]- `run.ps1`
 > ```powershell
@@ -118,7 +118,7 @@ status: complete
 > & .\.venv\Scripts\python.exe @arguments
 > ```
 >
-> قد تمنع الـ Execution Policy الافتراضية في Windows تشغيل ملفات `.ps1`. ويُسمح بتشغيل السكربتات المحلية للمستخدم الحالي مرة واحدة بالأمر `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
+> قد تمنع الـ Execution Policy الافتراضية في Windows تشغيل ملفات `.ps1`. ويُسمح بتشغيل الـ Scripts المحلية للمستخدم الحالي مرة واحدة بالأمر `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned`.
 
 > [!success]- تفعيل العربية وإنشاء المستخدم
 > 1. **‏Settings**، ثم قسم **Languages**، ثم **Add Languages**، واختيار **Arabic**.

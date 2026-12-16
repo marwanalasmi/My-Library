@@ -52,7 +52,7 @@ status: complete
 
 ## Part A — Fit-Gap Analysis
 
-صنّف كل Requirement في جدول بالأعمدة التالية:
+صنّف كل Requirement في جدول بالـ Columns التالية:
 
 | # | Requirement | التصنيف (Fit / Configuration / Customization) | التبرير |
 |---|---|---|---|
@@ -95,7 +95,7 @@ status: complete
 - [ ] ثلاثة أسئلة إيضاح على الأقل موجهة للإدارة.
 - [ ] لا يعيد التصميم بناء شيء موجود في Standard Modules، كالمستخدمين وجهات الاتصال والفواتير.
 - [ ] كل Relationship محدد النوع، وموضع الـ Foreign Key فيه واضح.
-- [ ] كل User Group له صلاحيات محددة على كل Model.
+- [ ] كل User Group له Permissions محددة على كل Model.
 
 ---
 
@@ -109,7 +109,7 @@ status: complete
 > | 1 | تسجيل المرضى | Customization | لا يوجد Model للمرضى. بيانات الاتصال (الجوال والبريد) يمكن الاعتماد فيها على Contacts، أما رقم الهوية وفصيلة الدم فخاصة بالمجال |
 > | 2 | الأطباء والتخصصات | Customization | لا يوجد Model للأطباء أو التخصصات الطبية. يمكن ربط الطبيب بـ User في النظام |
 > | 3 | المواعيد ومنع التعارض | Customization | الـ Model الخاص بالمواعيد وقاعدة منع التعارض كلاهما خاص بالمجال |
-> | 4 | الطبيب يرى مواعيده فقط | Customization | يحتاج صلاحيات على مستوى الـ Record (لا الـ Model كله) على Model مخصص، وتُشرح في الفصلين 10 و25 |
+> | 4 | الطبيب يرى مواعيده فقط | Customization | يحتاج Permissions على مستوى الـ Record (لا الـ Model كله) على Model مخصص، وتُشرح في الفصلين 10 و25 |
 > | 5 | الأدوية الموصوفة | Customization | ‏Model جديد مرتبط بالموعد |
 > | 6 | الـ Invoice والـ Payment | ‏Configuration مع Customization محدود | الـ Invoicing والـ Payments من وظائف Accounting القياسية. الجزء المخصص هو إنشاء الـ Invoice من الموعد |
 > | 7 | تذكير بالبريد | ‏Customization على أساس Standard | الـ Scheduled Actions (مهام دورية ينفذها النظام آليًا) والـ Email Templates متاحة في النظام، لكن ربطها بالمواعيد يحتاج Development |
@@ -121,7 +121,7 @@ status: complete
 >
 > - رقم 3: ما مدة الموعد؟ وهل هي ثابتة أم تختلف حسب الطبيب أو التخصص؟
 > - رقم 6: ما سعر الكشف؟ وهل يختلف حسب الطبيب أو التخصص؟ ومن يُصدر الـ Invoice؟
-> - رقم 8: هل يحتاج المريض حسابًا لتسجيل الدخول، أم يكفي نموذج حجز؟ وهل يُؤكَّد الحجز تلقائيًا؟
+> - رقم 8: هل يحتاج المريض حسابًا لتسجيل الدخول، أم يكفي Form حجز؟ وهل يُؤكَّد الحجز تلقائيًا؟
 >
 > **‏Requirements تعتمد على Standard Modules:** رقم 1 (Contacts)، و6 (Accounting)، و7 (Mail والـ Scheduled Actions)، و8 (Website والـ Portal)، و9 (الـ Pivot والـ Graph Views).
 
@@ -161,7 +161,7 @@ status: complete
 >
 > - ‏Patient ← Appointment: One-to-Many، والـ Foreign Key `patient_id` في `hospital.appointment`.
 > - ‏Doctor ← Appointment: One-to-Many، والـ Foreign Key `doctor_id` في `hospital.appointment`.
-> - ‏Doctor ↔ Specialty: Many-to-Many، عبر جدول وسيط.
+> - ‏Doctor ↔ Specialty: Many-to-Many، عبر Table وسيط.
 > - ‏Appointment ← Prescription Line: One-to-Many، والـ Foreign Key `appointment_id` في `hospital.prescription.line`.
 >
 > **الـ User Groups:**
@@ -171,7 +171,7 @@ status: complete
 > | Receptionist | Read, Create, Write | Read, Create, Write | Read | Read |
 > | Doctor | ‏Read (مرضاه فقط) | ‏Read, Write (مواعيده فقط) | ‏Full (في مواعيده فقط) | Read |
 > | Manager | Full | Full | Full | Full |
-> | ‏Portal (المريض) | ‏Read (سجله فقط) | مواعيده فقط، والحجز عبر صفحة في البوابة تتحقق من البيانات ثم تُنشئ الموعد نيابةً عنه (الفصل 27) | — | Read |
+> | ‏Portal (المريض) | ‏Read (الـ Record الخاص به فقط) | مواعيده فقط، والحجز عبر صفحة في البوابة تتحقق من البيانات ثم تُنشئ الموعد نيابةً عنه (الفصل 27) | — | Read |
 
 ---
 

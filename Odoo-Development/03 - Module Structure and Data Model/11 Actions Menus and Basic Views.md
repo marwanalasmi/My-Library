@@ -12,7 +12,7 @@ status: complete
 
 - [[#Introduction|Introduction]]
 - [[#Learning Objectives|Learning Objectives]]
-- [[#من القائمة إلى الشاشة|من القائمة إلى الشاشة]]
+- [[#من الـ Menu إلى الشاشة|من الـ Menu إلى الشاشة]]
 - [[#Window Action|Window Action]]
 - [[#Menus|Menus]]
 - [[#Views|Views]]
@@ -29,7 +29,7 @@ status: complete
 
 ## Introduction
 
-أصبح لدى المشروع Model وصلاحيات، لكن المستخدم ما زال لا يملك طريقة للوصول إلى المرضى من الواجهة. يبني هذا الفصل هذه الطريقة من ثلاثة مكونات: **Menu** يضغط عليه المستخدم، و**Action** يحدد ما يُفتح، و**Views** تحدد كيف تُعرض البيانات.
+أصبح لدى المشروع Model وPermissions، لكن المستخدم ما زال لا يملك طريقة للوصول إلى المرضى من الواجهة. يبني هذا الفصل هذه الطريقة من ثلاثة Components: **Menu** يضغط عليه المستخدم، و**Action** يحدد ما يُفتح، و**Views** تحدد كيف تُعرض البيانات.
 
 وكما وضّح الفصل 03، لا يكتب مطور Odoo الواجهات بـ HTML، بل يصفها في ملفات XML تُحفظ في الـ Database، ويحولها الـ Web Client إلى شاشات تفاعلية. ولذلك فإن معظم عمل هذا الفصل وصفٌ لما يجب أن يظهر، لا برمجةٌ لطريقة إظهاره.
 
@@ -41,13 +41,13 @@ status: complete
 
 1. يشرح العلاقة بين الـ Menu والـ Action والـ View في فتح الشاشات.
 2. يعرّف Window Action يحدد الـ Model وأنواع الـ Views وسلوكها الافتراضي.
-3. يبني هرمية قوائم لتطبيق، ويقيد ظهورها بالـ Groups.
+3. يبني هرمية Menus لتطبيق، ويقيد ظهورها بالـ Groups.
 4. يكتب List View وForm View وSearch View لـ Model.
 5. يضيف Filters وGroup By إلى الـ Search View.
 
 ---
 
-## من القائمة إلى الشاشة
+## من الـ Menu إلى الشاشة
 
 ```mermaid
 graph LR
@@ -66,7 +66,7 @@ graph LR
 
 ## Window Action
 
-الـ **Window Action** (`ir.actions.act_window`) هو النوع الأكثر استخدامًا من الـ Actions، ويفتح Model في الـ Views المحددة. ويُعرَّف بسجل XML:
+الـ **Window Action** (`ir.actions.act_window`) هو النوع الأكثر استخدامًا من الـ Actions، ويفتح Model في الـ Views المحددة. ويُعرَّف بـ XML Record:
 
 ```xml
 <record id="hospital_patient_action" model="ir.actions.act_window">
@@ -88,13 +88,13 @@ graph LR
 | `res_model` | الـ Model الذي يُفتح |
 | `view_mode` | أنواع الـ Views المتاحة مفصولة بفاصلة، والأول هو ما يُعرض افتراضيًا |
 | `path` | جزء الـ URL الذي يظهر في المتصفح عند فتح الـ Action، مثل `/odoo/patients` |
-| `domain` | شرط ثابت يقيد السجلات المعروضة |
+| `domain` | شرط ثابت يقيد الـ Records المعروضة |
 | `context` | قيم تؤثر في سلوك الشاشة، كالقيم الافتراضية والـ Filters المفعلة |
-| `help` | محتوى يظهر عندما لا توجد سجلات |
+| `help` | محتوى يظهر عندما لا توجد Records |
 
 ### ‏`domain` و`context`
 
-يقيد الـ `domain` السجلات التي يعرضها الـ Action، ولا يستطيع المستخدم إزالته من الواجهة. فلو عُرِّف Action لعرض المرضى الذكور فقط، يُكتب:
+يقيد الـ `domain` الـ Records التي يعرضها الـ Action، ولا يستطيع المستخدم إزالته من الواجهة. فلو عُرِّف Action لعرض المرضى الذكور فقط، يُكتب:
 
 ```xml
 <field name="domain">[('gender', '=', 'male')]</field>
@@ -111,10 +111,10 @@ graph LR
 }</field>
 ```
 
-| المفتاح | الأثر |
+| الـ Key | الأثر |
 |---|---|
 | `search_default_<filter_name>` | تفعيل Filter من الـ Search View عند فتح الشاشة، ويستطيع المستخدم إلغاءه |
-| `default_<field_name>` | قيمة افتراضية للـ Field عند إنشاء سجل من هذه الشاشة |
+| `default_<field_name>` | قيمة افتراضية للـ Field عند إنشاء Record من هذه الشاشة |
 
 الفرق الجوهري بين الـ `domain` والـ Filter الافتراضي أن الأول قيد ثابت، والثاني اختيار مبدئي يملك المستخدم تغييره.
 
@@ -122,7 +122,7 @@ graph LR
 
 ## Menus
 
-تُعرَّف القوائم بالعنصر `<menuitem>`، وهو اختصار لإنشاء سجل في `ir.ui.menu`. وتتكون قائمة التطبيق عادة من ثلاثة مستويات:
+تُعرَّف الـ Menus بالـ Element `<menuitem>`، وهو اختصار لإنشاء Record في `ir.ui.menu`. ويتكون الـ Menu الخاص بالتطبيق عادة من ثلاثة مستويات:
 
 ```xml
 <!-- Root menu: appears in the apps menu -->
@@ -146,23 +146,23 @@ graph LR
           sequence="10"/>
 ```
 
-| الخاصية | الوظيفة |
+| الـ Attribute | الوظيفة |
 |---|---|
 | `id` | الـ External ID الخاص بالـ Menu |
 | `name` | العنوان المعروض |
-| `parent` | الـ Menu الأب، وغيابه يجعل الـ Menu تطبيقًا في القائمة الرئيسية |
+| `parent` | الـ Menu الأب، وغيابه يجعل الـ Menu تطبيقًا في الـ Main Menu |
 | `action` | الـ Action الذي يُنفَّذ عند الضغط |
 | `sequence` | ترتيب الـ Menu بين الـ Menus التي تشترك معه في الأب نفسه |
 | `groups` | الـ Groups التي يظهر لها الـ Menu، مفصولة بفاصلة |
-| `web_icon` | أيقونة التطبيق في القائمة الرئيسية، بالصيغة `module,path` |
+| `web_icon` | أيقونة التطبيق في الـ Main Menu، بالصيغة `module,path` |
 
-الـ Menu الذي لا يملك المستخدم صلاحية رؤيته لا يظهر، والـ Menu الأب الذي لم يبقَ فيه أي Menu ظاهر لا يظهر أيضًا. وكما ذكر الفصل 10، فإن تقييد الـ Menus تحسين للواجهة وليس صلاحية أمنية.
+الـ Menu الذي لا يملك المستخدم Permission رؤيته لا يظهر، والـ Menu الأب الذي لم يبقَ فيه أي Menu ظاهر لا يظهر أيضًا. وكما ذكر الفصل 10، فإن تقييد الـ Menus تحسين للواجهة وليس Permission أمنية.
 
 ---
 
 ## Views
 
-الـ **View** (`ir.ui.view`) سجل يحتوي تعريف XML لطريقة عرض Model. ولكل Model عدة Views من أنواع مختلفة:
+الـ **View** (`ir.ui.view`) Record يحتوي تعريف XML لطريقة عرض Model. ولكل Model عدة Views من أنواع مختلفة:
 
 ```xml
 <record id="hospital_patient_view_list" model="ir.ui.view">
@@ -180,7 +180,7 @@ graph LR
 |---|---|
 | `name` | اسم وصفي، والعرف أن يكون بالصيغة `model.type` |
 | `model` | الـ Model الذي تعرضه الـ View |
-| `arch` | تعريف الـ View، ويحدد العنصر الجذر نوعها |
+| `arch` | تعريف الـ View، ويحدد الـ Element الجذر نوعها |
 
 وتتبع أسماء الـ External IDs عرفًا شائعًا في الـ Modules القياسية: `<model>_view_<type>`، مثل `hospital_patient_view_list` و`hospital_patient_view_form`.
 
@@ -190,7 +190,7 @@ graph LR
 
 ## List View
 
-يعرض الـ **List View** السجلات صفوفًا في جدول، ويُستخدم للتصفح والمقارنة والعمليات الجماعية.
+يعرض الـ **List View** الـ Records على شكل Rows في Table، ويُستخدم للتصفح والمقارنة والعمليات الجماعية.
 
 ```xml
 <list>
@@ -202,21 +202,21 @@ graph LR
 </list>
 ```
 
-| الخاصية | الأثر |
+| الـ Attribute | الأثر |
 |---|---|
-| `optional="show"` / `"hide"` | يستطيع المستخدم إظهار العمود أو إخفاءه، والقيمة تحدد حالته الافتراضية |
-| `column_invisible="True"` | العمود محمَّل مع البيانات لكنه غير معروض |
-| ‏`editable="bottom"` على العنصر `<list>` | تعديل السجلات وإضافتها داخل الجدول مباشرة دون فتح الـ Form |
-| `decoration-<style>` | تلوين الصف بحسب شرط، مثل `decoration-muted="not active"` |
+| `optional="show"` / `"hide"` | يستطيع المستخدم إظهار الـ Column أو إخفاءه، والقيمة تحدد حالته الافتراضية |
+| `column_invisible="True"` | الـ Column محمَّل مع البيانات لكنه غير معروض |
+| ‏`editable="bottom"` على الـ Element `<list>` | تعديل الـ Records وإضافتها داخل الـ Table مباشرة دون فتح الـ Form |
+| `decoration-<style>` | تلوين الـ Row بحسب شرط، مثل `decoration-muted="not active"` |
 
 > [!NOTE]
-> اسم هذا العنصر في Odoo 17 وما قبله كان `<tree>`، وتغير إلى `<list>` في Odoo 18. والأمثلة المنشورة لإصدارات سابقة تستخدم الاسم القديم.
+> اسم هذا الـ Element في Odoo 17 وما قبله كان `<tree>`، وتغير إلى `<list>` في Odoo 18. والأمثلة المنشورة لإصدارات سابقة تستخدم الاسم القديم.
 
 ---
 
 ## Form View
 
-يعرض الـ **Form View** سجلًا واحدًا للعرض والتعديل. وله بنية متعارف عليها تتبعها كل شاشات Odoo:
+يعرض الـ **Form View** Record واحدًا للعرض والتعديل. وله بنية متعارف عليها تتبعها كل شاشات Odoo:
 
 ```xml
 <form>
@@ -245,26 +245,26 @@ graph LR
 </form>
 ```
 
-| العنصر | الوظيفة |
+| الـ Element | الوظيفة |
 |---|---|
-| `<header>` | شريط أعلى الـ Form للأزرار وحالة السجل |
-| `<sheet>` | الإطار الذي يحتوي محتوى السجل |
+| `<header>` | شريط أعلى الـ Form للأزرار وحالة الـ Record |
+| `<sheet>` | الإطار الذي يحتوي محتوى الـ Record |
 | `<div class="oe_title">` | منطقة العنوان، ويوضع فيها الـ Field الرئيسي بخط كبير |
-| `<group>` | يعرض الـ Fields بعناوينها في أعمدة. والـ `<group>` الذي يحتوي مجموعتين يقسم الشاشة إلى عمودين |
+| `<group>` | يعرض الـ Fields بعناوينها في Columns. والـ `<group>` الذي يحتوي مجموعتين يقسم الشاشة إلى عمودين |
 | ‏`<notebook>` و`<page>` | تبويبات للمحتوى الثانوي أو الطويل |
 
 داخل `<group>` يُعرض كل Field بعنوانه تلقائيًا. أما خارجها، كما في منطقة العنوان، فيُعرض الـ Field دون عنوان، ويُستخدم `placeholder` لبيان المطلوب.
 
 ### Widgets
 
-يحدد نوع الـ Field طريقة عرضه افتراضيًا، ويمكن تغييرها بالخاصية `widget`:
+يحدد نوع الـ Field طريقة عرضه افتراضيًا، ويمكن تغييرها بالـ Attribute `widget`:
 
 ```xml
 <field name="gender" widget="radio"/>
 <field name="note" placeholder="Allergies, chronic conditions..."/>
 ```
 
-وسيعرض الفصل 19 مزيدًا من الـ Widgets والتعبيرات التي تتحكم في ظهور الـ Fields.
+وسيعرض الفصل 19 مزيدًا من الـ Widgets والـ Expressions التي تتحكم في ظهور الـ Fields.
 
 ---
 
@@ -286,16 +286,16 @@ graph LR
 </search>
 ```
 
-| العنصر | الوظيفة |
+| الـ Element | الوظيفة |
 |---|---|
 | `<field>` | يُقترح في البحث عند الكتابة في شريط البحث |
 | ‏`<filter>` مع `domain` | ‏Filter جاهز يضغط عليه المستخدم |
-| ‏`<filter>` مع `context="{'group_by': ...}"` | خيار تجميع للسجلات بحسب Field |
+| ‏`<filter>` مع `context="{'group_by': ...}"` | خيار تجميع للـ Records بحسب Field |
 | `<separator/>` | يفصل بين مجموعات الـ Filters |
 
 ولموقع الـ `<separator/>` أثر في المنطق: الـ Filters في المجموعة الواحدة تُدمج بـ OR، والمجموعات المختلفة تُدمج بـ AND. فاختيار Male وFemale معًا يعرض الجنسين، واختيار Male وArchived يعرض المرضى الذكور المؤرشفين.
 
-والاسم `name` على الـ Filter هو ما يُشار إليه في الـ Context بالمفتاح `search_default_<name>`.
+والاسم `name` على الـ Filter هو ما يُشار إليه في الـ Context بالـ Key `search_default_<name>`.
 
 ---
 
@@ -411,7 +411,7 @@ graph LR
 </odoo>
 ```
 
-وفي الـ Manifest تُضاف الملفات بعد ملفات الصلاحيات، والقوائم في النهاية:
+وفي الـ Manifest تُضاف الملفات بعد ملفات الـ Permissions، والـ Menus في النهاية:
 
 ```python
 "data": [
@@ -424,10 +424,10 @@ graph LR
 
 يضيف الملف عنصرين لم يُشرحا في الأمثلة السابقة:
 
-- ‏`<widget name="web_ribbon" .../>` يعرض شريطًا مائلًا (Ribbon) في زاوية الـ Form، نصه في الخاصية `text` ولونه في `bg_color`.
-- الخاصية `invisible` تأخذ تعبيرًا يُقيَّم على السجل الحالي، فالقيمة `invisible="active"` تخفي الـ Ribbon ما دام السجل نشطًا، والقيمة `invisible="1"` تخفي العنصر دائمًا. وسيعرض الفصل 19 هذه التعبيرات بالتفصيل.
+- ‏`<widget name="web_ribbon" .../>` يعرض شريطًا مائلًا (Ribbon) في زاوية الـ Form، نصه في الـ Attribute `text` ولونه في `bg_color`.
+- الـ Attribute `invisible` تأخذ Expression يُقيَّم على الـ Record الحالي، فالقيمة `invisible="active"` تخفي الـ Ribbon ما دام الـ Record نشطًا، والقيمة `invisible="1"` تخفي الـ Element دائمًا. وسيعرض الفصل 19 هذه الـ Expressions بالتفصيل.
 
-بعد تحديث الـ Module، يظهر تطبيق Hospital في القائمة الرئيسية للمستخدم `admin`، ويفتح قائمة المرضى. ويظهر الـ Ribbon المسمى Archived على المرضى المؤرشفين، ويُخفى الـ Field المسمى `active` لأن الأرشفة تتم من قائمة **Actions** في الـ Form.
+بعد تحديث الـ Module، يظهر تطبيق Hospital في الـ Main Menu للمستخدم `admin`، ويفتح قائمة المرضى. ويظهر الـ Ribbon المسمى Archived على المرضى المؤرشفين، ويُخفى الـ Field المسمى `active` لأن الأرشفة تتم من قائمة **Actions** في الـ Form.
 
 ![Patient Form View](../assets/screenshots/11-actions-menus-and-basic-views-1.png)
 
@@ -442,10 +442,10 @@ graph LR
 
 - يفتح الـ Menu Item Action، ويحدد الـ Action الـ Model والـ Views، وتحدد الـ Views طريقة العرض.
 - يحدد الـ Window Action الـ `res_model` والـ `view_mode`، ويقيد البيانات بـ `domain` ويضبط السلوك بـ `context`.
-- تُبنى القوائم بالعنصر `<menuitem>` في ثلاثة مستويات، ويُقيَّد ظهورها بالخاصية `groups`.
-- الـ List View للتصفح، والـ Form View لسجل واحد ببنية `header` و`sheet` و`group` و`notebook`، والـ Search View للبحث والـ Filters والتجميع.
+- تُبنى الـ Menus بالـ Element `<menuitem>` في ثلاثة مستويات، ويُقيَّد ظهورها بالـ Attribute `groups`.
+- الـ List View للتصفح، والـ Form View لـ Record واحد ببنية `header` و`sheet` و`group` و`notebook`، والـ Search View للبحث والـ Filters والتجميع.
 - الـ Filters في المجموعة الواحدة تُدمج بـ OR، والمجموعات المختلفة بـ AND.
-- العنصر `<list>` حل محل `<tree>` منذ Odoo 18.
+- الـ Element `<list>` حل محل `<tree>` منذ Odoo 18.
 
 ---
 
@@ -453,18 +453,18 @@ graph LR
 
 | المصطلح | التعريف |
 |---|---|
-| Action | سجل يحدد ما يحدث عند تنفيذه، كفتح شاشة |
+| Action | Record يحدد ما يحدث عند تنفيذه، كفتح شاشة |
 | Window Action | ‏Action يفتح Model في Views محددة (`ir.actions.act_window`) |
-| Menu Item | عنصر قائمة يفتح Action أو يحتوي قوائم فرعية (`ir.ui.menu`) |
+| Menu Item | Element لـ Menu يفتح Action أو يحتوي Menus فرعية (`ir.ui.menu`) |
 | View | تعريف XML لطريقة عرض Model (`ir.ui.view`) |
 | `view_mode` | أنواع الـ Views المتاحة في الـ Action وترتيبها |
 | `arch` | الـ Field الذي يحتوي تعريف XML للـ View |
-| List View | عرض السجلات صفوفًا في جدول |
-| Form View | عرض سجل واحد وتعديله |
+| List View | عرض الـ Records على شكل Rows في Table |
+| Form View | عرض Record واحد وتعديله |
 | Search View | تعريف البحث والـ Filters والتجميع |
 | Filter | شرط جاهز في الـ Search View يفعّله المستخدم |
-| Group By | تجميع السجلات بحسب قيمة Field |
-| Widget | مكون يحدد طريقة عرض الـ Field وتحريره |
+| Group By | تجميع الـ Records بحسب قيمة Field |
+| Widget | Component يحدد طريقة عرض الـ Field وتحريره |
 
 ---
 
@@ -473,7 +473,7 @@ graph LR
 **1.** فشل تحديث الـ Module برسالة تفيد بأن الـ External ID الخاص بالـ Action المشار إليه في أحد الـ Menus غير موجود. ما الذي تراجعه في الـ Manifest أولًا؟
 
 > [!success]- الإجابة
-> ترتيب الملفات في المفتاح `data`. إذا حُمِّل ملف القوائم قبل الملف الذي يعرّف الـ Action، يفشل التثبيت أو التحديث لأن الـ Action لم يُنشأ بعد. ويُراجع أيضًا أن الـ External ID في الخاصية `action` مطابق للمعرّف في ملف الـ Views.
+> ترتيب الملفات في الـ Key `data`. إذا حُمِّل ملف الـ Menus قبل الملف الذي يعرّف الـ Action، يفشل التثبيت أو التحديث لأن الـ Action لم يُنشأ بعد. ويُراجع أيضًا أن الـ External ID في الـ Attribute `action` مطابق للمعرّف في ملف الـ Views.
 
 **2.** بافتراض أن الـ Search View يحتوي Filter باسم `filter_active` يعرض المرضى النشطين، ما الفرق بين الحالتين التاليتين في Action يعرض المرضى؟
 
@@ -486,27 +486,27 @@ graph LR
 ```
 
 > [!success]- الإجابة
-> الأول قيد ثابت لا يستطيع المستخدم إزالته، فلا يرى المرضى المؤرشفين من هذه الشاشة أبدًا. والثاني يفعّل Filter من الـ Search View عند الفتح، ويستطيع المستخدم إلغاءه لرؤية بقية السجلات.
+> الأول قيد ثابت لا يستطيع المستخدم إزالته، فلا يرى المرضى المؤرشفين من هذه الشاشة أبدًا. والثاني يفعّل Filter من الـ Search View عند الفتح، ويستطيع المستخدم إلغاءه لرؤية بقية الـ Records.
 
-**3.** في الـ Search View الخاص بالمرضى، فعّل المستخدم الـ Filters المسماة Male وFemale وArchived معًا. ما السجلات التي تظهر؟
+**3.** في الـ Search View الخاص بالمرضى، فعّل المستخدم الـ Filters المسماة Male وFemale وArchived معًا. ما الـ Records التي تظهر؟
 
 > [!success]- الإجابة
 > المرضى المؤرشفون من الجنسين. الـ Filters المسماة Male وFemale في مجموعة واحدة فيُدمجان بـ OR، والـ Filter المسمى Archived في مجموعة أخرى فيُدمج معهما بـ AND.
 
-**4.** أُخفي تطبيق Hospital عن موظفي المحاسبة بإزالة الـ Group الخاص بهم من الخاصية `groups` على الـ Root Menu. هل يمنعهم ذلك من قراءة بيانات المرضى؟
+**4.** أُخفي تطبيق Hospital عن موظفي المحاسبة بإزالة الـ Group الخاص بهم من الـ Attribute `groups` على الـ Root Menu. هل يمنعهم ذلك من قراءة بيانات المرضى؟
 
 > [!success]- الإجابة
-> لا. إخفاء الـ Menu تحسين للواجهة، والصلاحية الفعلية تحددها الـ Access Records. إذا لم يملك الـ Group الخاص بهم صلاحية على `hospital.patient` فلن يستطيعوا القراءة، وإذا ملكها فإنهم يستطيعون القراءة عبر الـ API أو أي شاشة أخرى.
+> لا. إخفاء الـ Menu تحسين للواجهة، والـ Permission الفعلية تحددها الـ Access Records. إذا لم يملك الـ Group الخاص بهم Permission على `hospital.patient` فلن يستطيعوا القراءة، وإذا ملكها فإنهم يستطيعون القراءة عبر الـ API أو أي شاشة أخرى.
 
-**5.** يريد مطور أن يفتح زر "مريضة جديدة" شاشة الإنشاء والجنس محدد مسبقًا. ما المفتاح الذي يضعه في الـ Context؟
-
-> [!success]- الإجابة
-> ‏`{'default_gender': 'female'}`. المفاتيح التي تبدأ بـ `default_` تحدد القيم الافتراضية للـ Fields عند إنشاء سجل.
-
-**6.** نقل مطور مثالًا من مدونة يستخدم العنصر `<tree>` إلى Module على Odoo 20، ففشل تحميل الـ View. ما السبب؟
+**5.** يريد مطور أن يفتح زر "مريضة جديدة" شاشة الإنشاء والجنس محدد مسبقًا. ما الـ Key الذي يضعه في الـ Context؟
 
 > [!success]- الإجابة
-> العنصر `<tree>` استُبدل بـ `<list>` منذ Odoo 18، فالمثال مكتوب لإصدار سابق. يجب تغيير اسم العنصر إلى `<list>`.
+> ‏`{'default_gender': 'female'}`. الـ Keys التي تبدأ بـ `default_` تحدد القيم الافتراضية للـ Fields عند إنشاء Record.
+
+**6.** نقل مطور مثالًا من مدونة يستخدم الـ Element `<tree>` إلى Module على Odoo 20، ففشل تحميل الـ View. ما السبب؟
+
+> [!success]- الإجابة
+> الـ Element `<tree>` استُبدل بـ `<list>` منذ Odoo 18، فالمثال مكتوب لإصدار سابق. يجب تغيير اسم الـ Element إلى `<list>`.
 
 ---
 

@@ -38,18 +38,18 @@ status: complete
 - بطاقة Appointments في `/my` بعدد مواعيد المريض.
 - ‏`/my/appointments`: قائمة مواعيد المريض.
 - ‏`/my/appointments/<id>`: تفاصيل الموعد وأدوية الوصفة إن كان منتهيًا، وزر لتنزيل الوصفة PDF.
-- ‏`/my/appointments/new`: نموذج حجز ينشئ موعدًا مسودة لأطباء شركة المريض فقط.
+- ‏`/my/appointments/new`: ‏Form حجز ينشئ موعدًا مسودة لأطباء شركة المريض فقط.
 - إلغاء الموعد من البوابة إذا كان مسودة أو مؤكدًا، وبقي على موعده أكثر من 24 ساعة.
 
 ### 2. تكامل مركز الاتصال
 
-- مستخدم تكامل بصلاحيات الاستقبال وAPI Key.
+- مستخدم تكامل بـ Permissions الاستقبال وAPI Key.
 - الـ Method المسماة `book_for_national_id`.
 - ‏Client بلغة Python ينفذ: قائمة مواعيد الغد، وحجزًا لمريض برقم هويته، ومعالجة خطأ التعارض برسالة مفهومة.
 
-### ‏3. `hospital` (الواجهة الأمامية)
+### ‏3. `hospital` (الـ Frontend)
 
-- ‏Client Action للوحة المعلومات، في قائمة للمدير فقط.
+- ‏Client Action للوحة المعلومات، في Menu للمدير فقط.
 - ‏Field Widget لفصيلة الدم، مستخدم في Form المريض وقائمته.
 
 ---
@@ -62,12 +62,12 @@ status: complete
 |---|---|---|
 | 1 | فتح `/my/appointments/<id>` لموعد مريض آخر | التحويل إلى `/my` |
 | 2 | تنزيل وصفة موعد مريض آخر بتعديل الرابط | رفض |
-| 3 | إرسال نموذج الحجز بمعرف طبيب من شركة أخرى | رفض برسالة |
-| 4 | إرسال نموذج الحجز بتاريخ في الماضي | رفض برسالة |
-| 5 | إرسال نموذج الحجز دون CSRF Token | رفض الطلب |
+| 3 | إرسال Form الحجز بـ ID طبيب من شركة أخرى | رفض برسالة |
+| 4 | إرسال Form الحجز بتاريخ في الماضي | رفض برسالة |
+| 5 | إرسال Form الحجز دون CSRF Token | رفض الـ Request |
 | 6 | إلغاء موعد مريض آخر بإرسال معرفه | رفض |
 | 7 | إلغاء موعد يبدأ بعد ساعة | رفض برسالة |
-| 8 | استدعاء `/json/2/hospital.appointment/search_read` بـ API Key المريض إن أنشأه | لا يظهر إلا ما تسمح به صلاحياته |
+| 8 | استدعاء `/json/2/hospital.appointment/search_read` بـ API Key المريض إن أنشأه | لا يظهر إلا ما تسمح به الـ Permissions الخاصة به |
 
 ---
 
@@ -84,8 +84,8 @@ status: complete
 
 - [ ] يرى المريض مواعيده فقط، في البوابة وعبر أي رابط مباشر.
 - [ ] كل استخدام لـ `sudo` في الـ Controller مسبوق بتحقق من المدخلات، وموثق في `docs/portal-security.md`.
-- [ ] الحجز من البوابة يمر بقيد التعارض، ويُرسل بريد التأكيد عندما يؤكده موظف الاستقبال.
-- [ ] يحجز الـ Client موعدًا مؤكدًا بطلب واحد، ويظهر في الـ Chatter أن منشئه مستخدم التكامل.
+- [ ] الحجز من البوابة يمر بـ Constraint التعارض، ويُرسل بريد التأكيد عندما يؤكده موظف الاستقبال.
+- [ ] يحجز الـ Client موعدًا مؤكدًا بـ Request واحد، ويظهر في الـ Chatter أن منشئه مستخدم التكامل.
 - [ ] لا يحتوي كود الـ Client أي API Key.
 - [ ] لوحة المعلومات تجلب بياناتها باستدعاء واحد للـ Server.
 
@@ -134,10 +134,10 @@ status: complete
 >
 > ولأن `models/` مجلد جديد في الـ Module، يُضاف `custom-addons/hospital_portal/models/__init__.py` بالسطر `from . import hospital_appointment`، ويُضاف السطر `from . import models` إلى `custom-addons/hospital_portal/__init__.py`.
 >
-> يُتحقق من صلاحية القراءة بحساب المريض أولًا، فلا يصل التنفيذ إلى `sudo` إلا لموعد يخصه. ويُوضع شرط الإلغاء في الـ Model، فيُستخدم في الـ Controller وفي القالب لإظهار الزر أو إخفائه. والـ `sudo` ضروري لأن المريض لا يملك صلاحية تعديل المواعيد، ويُحصر في عملية الإلغاء وملاحظتها.
+> يُتحقق من Permission القراءة بحساب المريض أولًا، فلا يصل التنفيذ إلى `sudo` إلا لموعد يخصه. ويُوضع شرط الإلغاء في الـ Model، فيُستخدم في الـ Controller وفي الـ Template لإظهار الزر أو إخفائه. والـ `sudo` ضروري لأن المريض لا يملك Permission تعديل المواعيد، ويُحصر في عملية الإلغاء وملاحظتها.
 
 > [!success]- صفحة التفاصيل: الأدوية وزرا التنزيل والإلغاء
-> يُعدَّل الـ Route الخاص بالتفاصيل الذي بناه الفصل 27، ليمرر إلى القالب أسطر الوصفة ورسالة الخطأ التي يعيد إليها الإلغاء المرفوض:
+> يُعدَّل الـ Route الخاص بالتفاصيل الذي بناه الفصل 27، ليمرر إلى الـ Template أسطر الوصفة ورسالة الخطأ التي يعيد إليها الإلغاء المرفوض:
 >
 > **‏`custom-addons/hospital_portal/controllers/portal.py`** (بدل الـ Method المسماة `portal_appointment_detail`)
 >
@@ -160,9 +160,9 @@ status: complete
 >         return request.render("hospital_portal.portal_appointment_detail", values)
 > ```
 >
-> ويُستبدل قالب التفاصيل كاملًا:
+> ويُستبدل Template التفاصيل كاملًا:
 >
-> **‏`custom-addons/hospital_portal/views/hospital_portal_templates.xml`** (بدل القالب `portal_appointment_detail`)
+> **‏`custom-addons/hospital_portal/views/hospital_portal_templates.xml`** (بدل الـ Template `portal_appointment_detail`)
 >
 > ```xml
 > <template id="portal_appointment_detail" name="Appointment">
@@ -195,7 +195,7 @@ status: complete
 > </template>
 > ```
 >
-> لا يملك المريض صلاحية على `hospital.prescription.line`، فتُقرأ الأسطر بـ `sudo` في الـ Controller بعد التحقق من أن الموعد له، ويستقبلها القالب جاهزة. ويظهر زر الإلغاء بحسب `_portal_can_cancel`، فلا يرى المريض زرًا سيُرفض طلبه.
+> لا يملك المريض Permission على `hospital.prescription.line`، فتُقرأ الأسطر بـ `sudo` في الـ Controller بعد التحقق من أن الموعد له، ويستقبلها الـ Template جاهزة. ويظهر زر الإلغاء بحسب `_portal_can_cancel`، فلا يرى المريض زرًا سيُرفض طلبه.
 
 > [!success]- تنزيل الوصفة من البوابة
 > **‏`custom-addons/hospital_portal/controllers/portal.py`** (الإضافة)
@@ -219,7 +219,7 @@ status: complete
 >         ])
 > ```
 >
-> يتطلب توليد التقرير قراءة بيانات الطبيب والوصفة التي لا يملك المريض صلاحيتها، فيُنفذ بـ `sudo` بعد التحقق من أن الموعد للمريض، كما في الإلغاء.
+> يتطلب توليد التقرير قراءة بيانات الطبيب والوصفة التي لا يملك المريض الـ Permission عليها، فيُنفذ بـ `sudo` بعد التحقق من أن الموعد للمريض، كما في الإلغاء.
 
 > [!success]- معالجة خطأ التعارض في الـ Client
 > **‏`integrations/hospital_api_client.py`** (الإضافة، باستخدام `call` و`OdooError` من الفصل 28)

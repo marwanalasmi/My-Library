@@ -40,8 +40,8 @@ status: complete
 بعد دراسة هذا الفصل يكون الطالب قادرًا على أن:
 
 1. يكتب ملف إعدادات يحدد الـ Addons Path والـ Data Directory وبيانات الاتصال بالـ Database.
-2. ينشئ Odoo Database ويهيئها من سطر الأوامر، ويشغّل الـ Server عليها.
-3. يفكك سطر Log إلى مكوناته ويحدد مستوى خطورته ومصدره.
+2. ينشئ Odoo Database ويهيئها من الـ Command Line، ويشغّل الـ Server عليها.
+3. يفكك سطر Log إلى أجزائه ويحدد مستوى خطورته ومصدره.
 4. يختار بين إعادة تشغيل الـ Server وتحديث الـ Module بحسب نوع التعديل.
 5. يشخص أخطاء التشغيل الشائعة من رسائلها.
 
@@ -49,7 +49,7 @@ status: complete
 
 ## Configuration File
 
-يمكن تمرير كل إعدادات Odoo في سطر الأوامر، لكن الأمر يطول مع كل خيار ويصعب تكراره بدقة. لذلك يقرأ Odoo إعداداته من **Configuration File** بصيغة INI: قسم واحد اسمه `[options]`، وتحته أسطر بالصيغة `key = value`. ولكل خيار في سطر الأوامر مقابل في الملف.
+يمكن تمرير كل إعدادات Odoo في الـ Command Line، لكن الأمر يطول مع كل خيار ويصعب تكراره بدقة. لذلك يقرأ Odoo إعداداته من **Configuration File** بصيغة INI: قسم واحد اسمه `[options]`، وتحته أسطر بالصيغة `key = value`. ولكل خيار في الـ Command Line مقابل في الملف.
 
 ### الإعدادات الأساسية
 
@@ -63,7 +63,7 @@ status: complete
 
 ### كتابة الملف
 
-يحتاج Odoo إلى مسارات كاملة (Absolute Paths). من Project Root:
+يحتاج Odoo إلى Paths كاملة (Absolute Paths). من Project Root:
 
 ```bash
 # Linux
@@ -75,7 +75,7 @@ realpath odoo/addons custom-addons data
 Resolve-Path .\odoo\addons, .\custom-addons, .\data
 ```
 
-ثم أنشئ الملف `config/odoo.conf` بالمسارات الناتجة.
+ثم أنشئ الملف `config/odoo.conf` بالـ Paths الناتجة.
 
 **Linux:**
 
@@ -110,22 +110,22 @@ http_interface = 127.0.0.1
 http_port = 8069
 ```
 
-تُكتب مسارات Windows بالشرطة المائلة `/`، فـ Python يقبلها على كل الأنظمة، وتبقى ملفات الإعدادات متشابهة بين أعضاء الفريق.
+تُكتب Paths Windows بالشرطة المائلة `/`، فـ Python يقبلها على كل الأنظمة، وتبقى ملفات الإعدادات متشابهة بين أعضاء الفريق.
 
 بعد كتابة الملف، استبدل `CHANGE_ME_master_password` بـ Password قوية، و`CHANGE_ME_role_password` على Windows بـ Password الـ Role المسمى `odoo`.
 
-الإعداد `http_interface = 127.0.0.1` يجعل الـ Server متاحًا من الجهاز نفسه فقط، لا من الأجهزة الأخرى على الشبكة، وهو الإعداد المناسب لبيئة التطوير.
+الإعداد `http_interface = 127.0.0.1` يجعل الـ Server متاحًا من الجهاز نفسه فقط، لا من الأجهزة الأخرى على الشبكة، وهو الإعداد المناسب للـ Development Environment.
 
 ### الـ Addons Path
 
-يتحقق Odoo عند التشغيل من كل مسار في الـ `addons_path`. فإذا لم يكن المسار موجودًا، أو لم يحتوِ مباشرةً على Module واحد على الأقل، أي مجلد فيه `__init__.py` و`__manifest__.py`، **يتجاهله Odoo ويكمل التشغيل** مع تسجيل تحذير بإحدى الصيغتين:
+يتحقق Odoo عند التشغيل من كل Path في الـ `addons_path`. فإذا لم يكن الـ Path موجودًا، أو لم يحتوِ مباشرةً على Module واحد على الأقل، أي مجلد فيه `__init__.py` و`__manifest__.py`، **يتجاهله Odoo ويكمل التشغيل** مع تسجيل تحذير بإحدى الصيغتين:
 
 ```text
 option addons_path, no such directory '/home/user/odoo20-dev/custom-addon', skipped
 option addons_path, invalid addons directory '/home/user/odoo20-dev/odoo', skipped
 ```
 
-الخطأ في المثال الثاني شائع: المسار يشير إلى جذر الـ Source Code، والـ Modules موجودة في المجلد الفرعي `odoo/addons`. ولأن Odoo لا يتوقف عند هذا الخطأ، فقد لا يلاحظه المطور إلا حين يجد أن الـ Module الذي كتبه لا يظهر في قائمة التطبيقات.
+الخطأ في المثال الثاني شائع: الـ Path يشير إلى جذر الـ Source Code، والـ Modules موجودة في المجلد الفرعي `odoo/addons`. ولأن Odoo لا يتوقف عند هذا الخطأ، فقد لا يلاحظه المطور إلا حين يجد أن الـ Module الذي كتبه لا يظهر في قائمة التطبيقات.
 
 > [!NOTE]
 > المجلد `custom-addons` فارغ حتى الفصل 07، فسيظهر له تحذير `invalid addons directory` إلى أن يُنشأ فيه أول Module. هذا متوقع ولا يؤثر في التشغيل.
@@ -142,7 +142,7 @@ chmod 600 config/odoo.conf
 
 ## إعداد Git للمشروع
 
-يُدار كود المشروع في Git Repository خاص به، منفصل عن Repository الخاص بـ Odoo الموجود في `odoo/`. والملف `odoo.conf` لا يُرفع إليه لأنه يحتوي أسرارًا ومسارات خاصة بجهاز المطور، فيُنشأ بدلًا منه ملف مثال بقيم وهمية: `config/odoo.conf.example`.
+يُدار كود المشروع في Git Repository خاص به، منفصل عن Repository الخاص بـ Odoo الموجود في `odoo/`. والملف `odoo.conf` لا يُرفع إليه لأنه يحتوي أسرارًا وPaths خاصة بجهاز المطور، فيُنشأ بدلًا منه ملف مثال بقيم وهمية: `config/odoo.conf.example`.
 
 ```ini
 [options]
@@ -194,7 +194,7 @@ git commit -m "Initial project structure"
 
 ## Odoo Database
 
-الـ PostgreSQL Database الفارغة ليست Odoo Database بعد. تصبح كذلك عندما **يُثبَّت فيها الـ Module المسمى `base`**، الذي يُنشئ الجداول الأساسية للنظام، كالمستخدمين والشركات وجهات الاتصال والـ Metadata، ويُنشئ أول مستخدم باسم `admin`.
+الـ PostgreSQL Database الفارغة ليست Odoo Database بعد. تصبح كذلك عندما **يُثبَّت فيها الـ Module المسمى `base`**، الذي يُنشئ الـ Tables الأساسية للنظام، كالمستخدمين والشركات وجهات الاتصال والـ Metadata، ويُنشئ أول مستخدم باسم `admin`.
 
 ### الإنشاء والتهيئة
 
@@ -217,7 +217,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 | `-i base` | تثبيت الـ Module المسمى `base` |
 | `--stop-after-init` | إيقاف الـ Server بعد اكتمال التثبيت دون تشغيل خدمة HTTP |
 
-تستغرق العملية دقيقة تقريبًا تمر خلالها أسطر Log كثيرة، ثم يعود سطر الأوامر. والمطلوب ألا يظهر بينها سطر بمستوى `ERROR` أو `CRITICAL`.
+تستغرق العملية دقيقة تقريبًا تمر خلالها أسطر Log كثيرة، ثم يعود الـ Command Line. والمطلوب ألا يظهر بينها سطر بمستوى `ERROR` أو `CRITICAL`.
 
 > [!TIP]
 > يوفر Odoo 20 أيضًا أمرًا مخصصًا يُنشئ الـ Database ويهيئها في خطوة واحدة:
@@ -250,7 +250,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 
 يبقى الـ Terminal مشغولًا ما دام الـ Server يعمل، ويُوقَف بـ `Ctrl + C`.
 
-افتح `http://127.0.0.1:8069` في المتصفح، وسجّل الدخول بالقيم الافتراضية للـ Database المهيأة من سطر الأوامر: `admin` في الحقلين. ثم غيّر الـ Password فورًا من صفحة **Preferences** في قائمة المستخدم، في تبويب **Security**.
+افتح `http://127.0.0.1:8069` في المتصفح، وسجّل الدخول بالقيم الافتراضية للـ Database المهيأة من الـ Command Line: `admin` في الحقلين. ثم غيّر الـ Password فورًا من صفحة **Preferences** في قائمة المستخدم، في تبويب **Security**.
 
 ![Odoo Login](../assets/screenshots/05-running-odoo-1.png)
 
@@ -264,7 +264,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 
 ## Logs
 
-يكتب الـ Server سجلًا لكل ما يفعله في الـ Terminal افتراضيًا. ولكل سطر بنية ثابتة، يحددها الـ Logging Format في الملف `odoo/logging.py`:
+يكتب الـ Server سطر Log لكل ما يفعله في الـ Terminal افتراضيًا. ولكل سطر بنية ثابتة، يحددها الـ Logging Format في الملف `odoo/logging.py`:
 
 ```text
 2026-11-30 10:15:02,123 48211 INFO hospital_dev odoo.modules.loading: Modules loaded.
@@ -272,10 +272,10 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 
 | الجزء | القيمة في المثال | المعنى |
 |---|---|---|
-| Timestamp | `2026-11-30 10:15:02,123` | وقت الحدث |
+| Timestamp | `2026-11-30 10:15:02,123` | وقت الـ Event |
 | Process ID | `48211` | رقم العملية |
 | Level | `INFO` | مستوى الخطورة |
-| Database | `hospital_dev` | الـ Database المعنية، أو `?` إن لم يكن الحدث مرتبطًا بـ Database |
+| Database | `hospital_dev` | الـ Database المعنية، أو `?` إن لم يكن الـ Event مرتبطًا بـ Database |
 | Logger | `odoo.modules.loading` | الجزء من الكود الذي كتب الرسالة |
 | Message | `Modules loaded.` | نص الرسالة |
 
@@ -295,7 +295,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 2026-11-30 11:02:44,870 48211 WARNING hospital_dev odoo.fields: Field hospital.patient.age: unknown parameter 'requird', if this is an actual parameter you may want to override the method _valid_field_parameter on the relevant model in order to allow it
 ```
 
-الخاصية `required` مكتوبة بشكل خاطئ، فتجاهلها Odoo وأكمل العمل. فالـ Field لم يصبح إلزاميًا، ولن يظهر للمطور أي خطأ في الواجهة. لهذا يُراجع المطور أسطر `WARNING` بعد كل تحديث للـ Module، لا أسطر `ERROR` فقط.
+الـ Attribute `required` مكتوبة بشكل خاطئ، فتجاهلها Odoo وأكمل العمل. فالـ Field لم يصبح إلزاميًا، ولن يظهر للمطور أي خطأ في الواجهة. لهذا يُراجع المطور أسطر `WARNING` بعد كل تحديث للـ Module، لا أسطر `ERROR` فقط.
 
 وعندما يظهر `ERROR` يتبعه غالبًا **Traceback**، وهو تسلسل استدعاءات Python التي أدت إلى الخطأ. ويُقرأ من الأسفل إلى الأعلى: السطر الأخير يحدد نوع الـ Exception ورسالته، والأسطر التي فوقه مباشرة تحدد الملف والسطر الذي وقع فيه.
 
@@ -314,7 +314,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 | | `--log-level` | مستوى الـ Logs، مثل `debug` و`info` و`warn` و`error` |
 | | `--with-demo` | تحميل الـ Demo Data عند تثبيت الـ Modules |
 | | `--dev` | ميزات للتطوير، مفصولة بفاصلة |
-| | `--save` | حفظ خيارات سطر الأوامر الحالية في ملف الإعدادات |
+| | `--save` | حفظ خيارات الـ Command Line الحالية في ملف الإعدادات |
 
 يقبل الخيار `--dev` القيم التالية في Odoo 20:
 
@@ -337,9 +337,9 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 | نوع التعديل | الإجراء المطلوب |
 |---|---|
 | ‏Method أو منطق داخل ملف Python | إعادة تشغيل الـ Server |
-| إضافة Field أو Model في Python | إعادة التشغيل مع تحديث الـ Module (`-u`)، ليُعدَّل الجدول في الـ Database |
+| إضافة Field أو Model في Python | إعادة التشغيل مع تحديث الـ Module (`-u`)، ليُعدَّل الـ Table في الـ Database |
 | ‏View أو Menu أو Action في XML | تحديث الـ Module (`-u`) |
-| صلاحيات في CSV | تحديث الـ Module (`-u`) |
+| Permissions في CSV | تحديث الـ Module (`-u`) |
 | تعديل `__manifest__.py` | تحديث الـ Module، وتحديث قائمة التطبيقات إذا كان الـ Module جديدًا |
 
 مثال تحديث الـ Module المسمى `hospital`، وهو ما سيتكرر من الفصل 07:
@@ -348,7 +348,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 .venv/bin/python odoo/odoo-bin -c config/odoo.conf -d hospital_dev -u hospital
 ```
 
-وتختصر خيارات `--dev` جزءًا من هذه الدورة أثناء التطوير. فمع `--dev=xml` تُقرأ الـ Views من الملفات مباشرة، فيظهر تعديلها بإعادة تحميل الصفحة. ومع `--dev=reload` يعيد الـ Server تشغيل نفسه عند حفظ ملف Python. لكن إضافة Fields أو تعديل الصلاحيات تحتاج دائمًا إلى تحديث الـ Module.
+وتختصر خيارات `--dev` جزءًا من هذه الدورة أثناء التطوير. فمع `--dev=xml` تُقرأ الـ Views من الملفات مباشرة، فيظهر تعديلها بإعادة تحميل الصفحة. ومع `--dev=reload` يعيد الـ Server تشغيل نفسه عند حفظ ملف Python. لكن إضافة Fields أو تعديل الـ Permissions تحتاج دائمًا إلى تحديث الـ Module.
 
 > [!WARNING]
 > يعتمد `--dev=reload` على Package لمراقبة الملفات غير موجودة في `odoo/requirements.txt`: `inotify` على Linux، أو `watchdog` على Windows وmacOS. فإذا لم تكن مثبتة في الـ `.venv`، يسجل Odoo عند التشغيل التحذير `'inotify' module not installed. Code autoreload feature is disabled` ويعمل دون إعادة تشغيل تلقائية. وتُثبَّت بالأمر `.venv/bin/python -m pip install inotify` على Linux، أو `.\.venv\Scripts\python.exe -m pip install watchdog` على Windows.
@@ -371,7 +371,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 ## Summary
 
 - يجمع ملف `odoo.conf` إعدادات التشغيل، وأهمها `addons_path` و`data_dir` و`admin_passwd` وبيانات الاتصال بالـ Database.
-- يتجاهل Odoo أي مسار غير صالح في `addons_path` بتحذير دون أن يتوقف.
+- يتجاهل Odoo أي Path غير صالح في `addons_path` بتحذير دون أن يتوقف.
 - الملف الحقيقي لا يُرفع إلى Git، ويُرفع بدلًا منه ملف `.example` بقيم وهمية.
 - تصبح الـ PostgreSQL Database قاعدة Odoo بعد تثبيت `base` فيها.
 - يتكون سطر الـ Log من الوقت والعملية والمستوى والـ Database والـ Logger والرسالة، وأسطر `WARNING` تستحق المراجعة كأسطر `ERROR`.
@@ -391,7 +391,7 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 | Log Level | مستوى خطورة رسالة الـ Log |
 | Logger | اسم الجزء من الكود الذي كتب رسالة الـ Log |
 | Traceback | تسلسل الاستدعاءات الذي أدى إلى Exception في Python |
-| Module Update | إعادة تحميل ملفات بيانات الـ Module وتعديل جداوله في الـ Database |
+| Module Update | إعادة تحميل ملفات بيانات الـ Module وتعديل الـ Tables الخاصة به في الـ Database |
 | Database Manager | صفحة في Odoo لإنشاء الـ Databases وحذفها ونسخها، تحميها الـ Master Password |
 
 ---
@@ -406,9 +406,9 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 **2.** كتب مطور `addons_path = /home/user/odoo20-dev/odoo,/home/user/odoo20-dev/custom-addons`. ما الذي سيحدث عند التشغيل؟ وكيف سيكتشف الخطأ؟
 
 > [!success]- الإجابة
-> سيتجاهل Odoo المسار الأول لأنه لا يحتوي Modules مباشرة، ويكمل التشغيل. ويكتشف المطور الخطأ من تحذير `invalid addons directory` في بداية الـ Logs، أو من غياب التطبيقات القياسية من قائمة التطبيقات. والمسار الصحيح هو `/home/user/odoo20-dev/odoo/addons`.
+> سيتجاهل Odoo الـ Path الأول لأنه لا يحتوي Modules مباشرة، ويكمل التشغيل. ويكتشف المطور الخطأ من تحذير `invalid addons directory` في بداية الـ Logs، أو من غياب التطبيقات القياسية من قائمة التطبيقات. والـ Path الصحيح هو `/home/user/odoo20-dev/odoo/addons`.
 
-**3.** لماذا يُكتب في `.gitignore` المسار `/data/` وليس `data/`؟
+**3.** لماذا يُكتب في `.gitignore` الـ Path `/data/` وليس `data/`؟
 
 > [!success]- الإجابة
 > لتقتصر القاعدة على مجلد `data` في Project Root. فالصيغة `data/` تتجاهل أي مجلد بهذا الاسم في أي مستوى، ومنها مجلدات `data/` داخل الـ Custom Modules، وهي جزء من كود المشروع.
@@ -420,13 +420,13 @@ createdb -h 127.0.0.1 -U odoo -W hospital_dev
 ```
 
 > [!success]- الإجابة
-> المستوى `ERROR`، والـ Database هي `hospital_dev`، والـ Logger هو `odoo.sql_db`. يدل على استعلام SQL فشل في الـ Database، والـ Traceback الذي يليه يحدد الكود الذي ولّده.
+> المستوى `ERROR`، والـ Database هي `hospital_dev`، والـ Logger هو `odoo.sql_db`. يدل على SQL Query فشل في الـ Database، والـ Traceback الذي يليه يحدد الكود الذي ولّده.
 
 **5.** حدد الإجراء المطلوب بعد كل تعديل مما يلي: (أ) تعديل نص رسالة خطأ داخل Method، (ب) إضافة Field جديد إلى Model، (ج) تغيير ترتيب Fields في View.
 
 > [!success]- الإجابة
 > - أ) إعادة تشغيل الـ Server.
-> - ب) إعادة التشغيل مع تحديث الـ Module بـ `-u`، ليُضاف العمود إلى الجدول.
+> - ب) إعادة التشغيل مع تحديث الـ Module بـ `-u`، ليُضاف الـ Column إلى الـ Table.
 > - ج) تحديث الـ Module بـ `-u`، أو إعادة تحميل الصفحة فقط إذا كان الـ Server يعمل بـ `--dev=xml`.
 
 **6.** فتح مطور `http://127.0.0.1:8069` فظهرت صفحة Database Manager بدل صفحة الدخول. ما السبب الأرجح؟

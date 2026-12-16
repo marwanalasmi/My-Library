@@ -20,26 +20,26 @@ status: complete
 
 ## Overview
 
-يجهّز هذا المشروع نظام المستشفى للتشغيل الفعلي: اختبارات آلية تحمي قواعده، وقياس لأدائه ببيانات كبيرة، وإعدادات Production، وترجمة عربية، وسياسة Backup مختبرة. وهو آخر مشروع قبل المشروع الختامي.
+يجهّز هذا المشروع نظام المستشفى للتشغيل الفعلي: Tests آلية تحمي قواعده، وقياس لأدائه ببيانات كبيرة، وإعدادات Production، وترجمة عربية، وسياسة Backup مختبرة. وهو آخر مشروع قبل المشروع الختامي.
 
 | الجزء | يعتمد على |
 |---|---|
-| الاختبارات | الفصل 30 |
+| الـ Tests | الفصل 30 |
 | الأداء والـ Logging | الفصل 31 |
-| النشر والـ Backup | الفصل 32 |
-| الترجمة والترقية | الفصل 33 |
+| الـ Deployment والـ Backup | الفصل 32 |
+| الترجمة والـ Upgrade | الفصل 33 |
 
 ---
 
 ## Requirements
 
-### 1. الاختبارات
+### 1. الـ Tests
 
-اختبارات آلية في الـ Modules الثلاثة تغطي على الأقل:
+Tests آلية في الـ Modules الثلاثة تغطي على الأقل:
 
 | الـ Module | ما يُختبر |
 |---|---|
-| `hospital` | الترقيم، ومنع التعارض، والمواعيد الملاصقة، وسير العمل، ومنع الحذف، وتفرد رقم الهوية، والمدة المقترحة بـ `Form`، وجدول الصلاحيات كاملًا، وCron التذكيرات دون تكرار |
+| `hospital` | الترقيم، ومنع التعارض، والمواعيد الملاصقة، وسير العمل، ومنع الحذف، وتفرد رقم الهوية، والمدة المقترحة بـ `Form`، وجدول الـ Permissions كاملًا، وCron التذكيرات دون تكرار |
 | `hospital_account` | إنشاء الفاتورة من موعد منتهٍ، ورفضها لموعد غير منتهٍ أو مفوتر، وحالة الدفع |
 | `hospital_portal` | أن المريض يرى مواعيده فقط، ورفض الحجز في وقت محجوز، ورفض إلغاء موعد قريب |
 
@@ -49,19 +49,19 @@ status: complete
 - قياس قبل التحسين وبعده لثلاث عمليات: فتح قائمة المواعيد، ولوحة المعلومات، وتقرير الجدول اليومي لعشرة أطباء.
 - ‏Logging في الـ Crons بعدد ما عولج.
 
-### 3. النشر
+### 3. الـ Deployment
 
 - ‏`config/odoo.conf.production.example` بإعدادات الفصل 32.
 - ‏`deploy/odoo.service` لـ systemd.
 - ‏`deploy/backup.sh` يأخذ Backup يوميًا بـ `db dump`، ويحتفظ بآخر سبع نسخ.
 - ترجمة عربية كاملة للـ Modules الثلاثة في `i18n/ar.po`.
-- ‏Migration Script لإعادة تسمية `doctor_note` إلى `clinical_note` مع اختبار يتحقق من بقاء البيانات.
+- ‏Migration Script لإعادة تسمية `doctor_note` إلى `clinical_note` مع Test يتحقق من بقاء البيانات.
 
 ---
 
 ## Deliverables
 
-- الـ Modules بإصداراتها الجديدة، وكل الاختبارات ناجحة.
+- الـ Modules بإصداراتها الجديدة، وكل الـ Tests ناجحة.
 - ‏`docs/performance.md`: جدول القياس قبل التحسين وبعده، والتحسينات المطبقة.
 - ‏`docs/deployment.md`: خطوات نشر النظام على Server جديد، من تثبيت المتطلبات إلى أول Backup.
 - ‏`docs/restore-test.md`: نتيجة تجربة استعادة Backup على Database جديدة بـ `--neutralize`.
@@ -71,10 +71,10 @@ status: complete
 ## Success Criteria
 
 - ‏[ ] `--test-tags /hospital,/hospital_account,/hospital_portal` ينجح على Database جديدة.
-- [ ] لا يتجاوز عدد استعلامات فتح قائمة المواعيد عددًا ثابتًا مهما زاد عدد السجلات.
+- [ ] لا يتجاوز عدد Queries فتح قائمة المواعيد عددًا ثابتًا مهما زاد عدد الـ Records.
 - [ ] لا يحتوي أي ملف في الـ Repository سرًا حقيقيًا.
-- [ ] تُستعاد نسخة الـ Backup بنجاح، والـ Crons وخوادم البريد معطلة فيها.
-- [ ] تظهر الواجهة كاملة بالعربية، بما فيها رسائل الأخطاء وقوالب البريد.
+- [ ] تُستعاد نسخة الـ Backup بنجاح، والـ Crons وServers البريد معطلة فيها.
+- [ ] تظهر الواجهة كاملة بالعربية، بما فيها رسائل الأخطاء وTemplates البريد.
 - [ ] يبقى نص ملاحظات الأطباء القائمة بعد إعادة تسمية الـ Field.
 
 ---
@@ -111,7 +111,7 @@ status: complete
 >
 > ويُنقل الملف بعده إلى تخزين خارج الـ Server. ويُختبر بالاستعادة الدورية كما يطلب المشروع.
 
-> [!success]- اختبار الـ Cron دون تكرار
+> [!success]- Test الـ Cron دون تكرار
 > **`custom-addons/hospital/tests/test_reminders.py`**
 >
 > ```python
@@ -150,9 +150,9 @@ status: complete
 >         self.assertEqual(mails_before, mails_after)
 > ```
 >
-> يُضاف الملف إلى `tests/__init__.py` بالسطر `from . import test_reminders`. ويتحقق الاختبار من أن التنفيذ الثاني لا يضيف رسائل.
+> يُضاف الملف إلى `tests/__init__.py` بالسطر `from . import test_reminders`. ويتحقق الـ Test من أن التنفيذ الثاني لا يضيف رسائل.
 >
-> يستدعي الاختبار الـ Cron Method مباشرة، أي خارج تنفيذ Cron فعلي، فتستدعي `_commit_progress` الأمر `cr.commit()`، وهو ممنوع في `TransactionCase` ويرفع `AssertionError` (الفصل 30). ولذلك يستبدل `patch.object` من `unittest.mock` الـ Method في Class الـ Model المسجل (`self.env.registry["ir.cron"]`) بنسخة لا تفعل شيئًا، ويلغي `startPatcher` هذا الاستبدال تلقائيًا عند انتهاء الاختبار. والبديل في مشروع حقيقي فصل منطق المعالجة في Method لا تستدعي `_commit_progress`، يختبرها الاختبار، ويستدعيها الـ Cron.
+> يستدعي الـ Test الـ Cron Method مباشرة، أي خارج تنفيذ Cron فعلي، فتستدعي `_commit_progress` الأمر `cr.commit()`، وهو ممنوع في `TransactionCase` ويرفع `AssertionError` (الفصل 30). ولذلك يستبدل `patch.object` من `unittest.mock` الـ Method في Class الـ Model المسجل (`self.env.registry["ir.cron"]`) بنسخة لا تفعل شيئًا، ويلغي `startPatcher` هذا الاستبدال تلقائيًا عند انتهاء الـ Test. والبديل في مشروع حقيقي فصل منطق المعالجة في Method لا تستدعي `_commit_progress`، يختبرها الـ Test، ويستدعيها الـ Cron.
 
 > [!success]- ‏Blueprint المواعيد
 > **‏`custom-addons/hospital/populate/hospital_populate.xml`** (يُضاف بعد Blueprint المرضى من الفصل 31)
@@ -173,7 +173,7 @@ status: complete
 > </record>
 > ```
 >
-> يستدعي العنصر `<function>` بعد إنشاء المرضى الـ Method المسماة `_populate_appointments` على كل دفعة منهم (`batched="True"`). ولا تُولَّد أوقات المواعيد عشوائيًا، لأن الـ Blueprint ينشئ السجلات بالـ ORM فتمر بقيد التعارض، والأوقات العشوائية لخمسين ألف موعد ستتعارض حتمًا.
+> يستدعي الـ Element `<function>` بعد إنشاء المرضى الـ Method المسماة `_populate_appointments` على كل دفعة منهم (`batched="True"`). ولا تُولَّد أوقات المواعيد عشوائيًا، لأن الـ Blueprint ينشئ الـ Records بالـ ORM فتمر بـ Constraint التعارض، والأوقات العشوائية لخمسين ألف موعد ستتعارض حتمًا.
 >
 > **‏`custom-addons/hospital/models/hospital_patient.py`** (الإضافة)
 >
@@ -200,7 +200,7 @@ status: complete
 >         return self.env["hospital.appointment"].create(vals_list)
 > ```
 >
-> يُحسب لكل موعد رقم Slot من معرف المريض، فيأخذ الطبيب التالي ونصف الساعة التالية في جدوله. ولأن الحساب يعتمد على المعرف لا على ترتيب التنفيذ، لا تتعارض الدفعات المختلفة. وتُضاف إلى أعلى الملف `from datetime import datetime, time, timedelta`. ويُنفَّذ الـ Blueprint بعد تحديث `populate` بالأمر:
+> يُحسب لكل موعد رقم Slot من ID المريض، فيأخذ الطبيب التالي ونصف الساعة التالية في جدوله. ولأن الحساب يعتمد على الـ ID لا على ترتيب التنفيذ، لا تتعارض الدفعات المختلفة. وتُضاف إلى أعلى الملف `from datetime import datetime, time, timedelta`. ويُنفَّذ الـ Blueprint بعد تحديث `populate` بالأمر:
 >
 > ```bash
 > .venv/bin/python odoo/odoo-bin populate -c config/odoo.conf -d hospital_perf -b hospital.fake_hospital_full

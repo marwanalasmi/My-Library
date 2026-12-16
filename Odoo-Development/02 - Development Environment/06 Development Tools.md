@@ -37,7 +37,7 @@ status: complete
 بعد دراسة هذا الفصل يكون الطالب قادرًا على أن:
 
 1. يهيئ VS Code لتشغيل Odoo وتتبعه بالـ Debugger.
-2. يوقف التنفيذ داخل كود Odoo نفسه ويفحص قيم المتغيرات.
+2. يوقف التنفيذ داخل كود Odoo نفسه ويفحص قيم الـ Variables.
 3. يكشف الاسم التقني لأي Model أو Field أو View يظهر في الواجهة.
 4. ينفذ عمليات على الـ Database من Odoo Shell، ويميز بين الـ Commit والـ Rollback فيه.
 5. يختار الأداة المناسبة لنوع المشكلة التي يشخصها.
@@ -87,19 +87,19 @@ status: complete
 | --------------------- | --------------------------------------------------------------- |
 | `"type": "debugpy"`   | استخدام الـ Python Debugger                                     |
 | `"program"`           | الملف الذي يُشغَّل، وهو `odoo-bin`                              |
-| `"args"`              | خيارات سطر الأوامر نفسها، وكل خيار وقيمته عنصران منفصلان        |
-| `"justMyCode": false` | السماح بالتوقف داخل كود Odoo والمكتبات، لا داخل كود المشروع فقط |
-| `${workspaceFolder}`  | مسار Project Root، فيعمل الملف على أي جهاز دون تعديل            |
+| `"args"`              | خيارات الـ Command Line نفسها، وكل خيار وقيمته عنصران منفصلان        |
+| `"justMyCode": false` | السماح بالتوقف داخل كود Odoo والـ Libraries، لا داخل كود المشروع فقط |
+| `${workspaceFolder}`  | Path Project Root، فيعمل الملف على أي جهاز دون تعديل            |
 
-لا يحتوي هذا الملف أسرارًا ولا مسارات خاصة بجهاز معين، ولذلك يُرفع إلى Git ليستخدمه كل أعضاء الفريق.
+لا يحتوي هذا الملف أسرارًا ولا Paths خاصة بجهاز معين، ولذلك يُرفع إلى Git ليستخدمه كل أعضاء الفريق.
 
-يُشغَّل Odoo بعد ذلك بالمفتاح `F5`، أو من لوحة **Run and Debug**. ويجب أولًا إيقاف أي Server يعمل في Terminal آخر، لأن الاثنين يستخدمان الـ Port نفسه.
+يُشغَّل Odoo بعد ذلك بالـ Key `F5`، أو من لوحة **Run and Debug**. ويجب أولًا إيقاف أي Server يعمل في Terminal آخر، لأن الاثنين يستخدمان الـ Port نفسه.
 
 ---
 
 ## Debugger
 
-الـ **Breakpoint** علامة توضع على سطر في الكود، فيتوقف التنفيذ عنده ويعرض الـ Debugger قيم كل المتغيرات في تلك اللحظة. وقيمة هذه الأداة في Odoo أنها تعمل داخل كود الـ Framework والـ Modules القياسية، فتكشف كيف تعمل فعليًا، لا كيف يُفترض أن تعمل.
+الـ **Breakpoint** علامة توضع على سطر في الكود، فيتوقف التنفيذ عنده ويعرض الـ Debugger قيم كل الـ Variables في تلك اللحظة. وقيمة هذه الأداة في Odoo أنها تعمل داخل كود الـ Framework والـ Modules القياسية، فتكشف كيف تعمل فعليًا، لا كيف يُفترض أن تعمل.
 
 ### مثال: تتبع إنشاء Contact
 
@@ -114,7 +114,7 @@ def create(self, vals_list):
 3. شغّل Odoo بـ `F5`، وثبّت تطبيق **Contacts** من قائمة التطبيقات إن لم يكن مثبتًا.
 4. أنشئ Contact جديدًا باسم `Test Patient` واحفظه.
 
-يتوقف التنفيذ عند الـ Breakpoint، ويتوقف المتصفح عن الاستجابة إلى أن يستأنف المطور التنفيذ. وتعرض لوحة **Variables** المتغير `vals_list`، وهو `list` تحتوي `dict` بالقيم التي أرسلتها الواجهة. ويمكن تقييم أي تعبير في لوحة **Debug Console**:
+يتوقف التنفيذ عند الـ Breakpoint، ويتوقف المتصفح عن الاستجابة إلى أن يستأنف المطور التنفيذ. وتعرض لوحة **Variables** الـ Variable `vals_list`، وهو `list` تحتوي `dict` بالقيم التي أرسلتها الواجهة. ويمكن تقييم أي Expression في لوحة **Debug Console**:
 
 ```python
 vals_list[0]["name"]
@@ -128,7 +128,7 @@ vals_list[0]["name"]
 
 *الشكل 6.2: التوقف عند الـ Breakpoint داخل `create`، وقيمة `vals_list` في Variables وDebug Console.*
 
-وبالطريقة نفسها يمكن وضع Breakpoint داخل الـ Method المسماة `write` في الملف نفسه، ثم تعديل Contact موجود وحفظه. يتوقف التنفيذ عندها، ويظهر في لوحة **Variables** المتغير `vals`، وفيه الـ Fields التي عُدِّلت فقط.
+وبالطريقة نفسها يمكن وضع Breakpoint داخل الـ Method المسماة `write` في الملف نفسه، ثم تعديل Contact موجود وحفظه. يتوقف التنفيذ عندها، ويظهر في لوحة **Variables** الـ Variable `vals`، وفيه الـ Fields التي عُدِّلت فقط.
 
 ### التحكم في التنفيذ
 
@@ -145,13 +145,13 @@ vals_list[0]["name"]
 
 ### حدود الـ Debugger
 
-يعمل الـ Debugger لأن Odoo في بيئة التطوير يعمل بعملية واحدة، إذ لم يُحدَّد الإعداد `workers` في ملف الإعدادات. أما في الـ Production، حيث تعمل عدة Worker Processes ويخدم الـ Server مستخدمين حقيقيين، فلا يُستخدم الـ Debugger لأنه يوقف العملية بكاملها. ويُعتمد هناك على الـ Logs، وهو ما يعرضه الفصل 31.
+يعمل الـ Debugger لأن Odoo في الـ Development Environment يعمل بعملية واحدة، إذ لم يُحدَّد الإعداد `workers` في ملف الإعدادات. أما في الـ Production، حيث تعمل عدة Worker Processes ويخدم الـ Server مستخدمين حقيقيين، فلا يُستخدم الـ Debugger لأنه يوقف العملية بكاملها. ويُعتمد هناك على الـ Logs، وهو ما يعرضه الفصل 31.
 
 ---
 
 ## Developer Mode
 
-الـ **Developer Mode** وضع في واجهة Odoo يعرض معلومات وأدوات تقنية مخفية عن المستخدم العادي. ولا يمنح المستخدم أي صلاحيات إضافية؛ فكل عملية تبقى خاضعة لصلاحيات حسابه.
+الـ **Developer Mode** وضع في واجهة Odoo يعرض معلومات وأدوات تقنية مخفية عن المستخدم العادي. ولا يمنح المستخدم أي Permissions إضافية؛ فكل عملية تبقى خاضعة لـ Permissions حسابه.
 
 ### التفعيل
 
@@ -165,7 +165,7 @@ vals_list[0]["name"]
 
 *الشكل 6.3: تفعيل الـ Developer Mode من Settings.*
 
-ويُلغى التفعيل بالرابط `?debug=0`. وتوجد قيمة أخرى هي `?debug=assets`، تحمّل ملفات JavaScript وCSS دون ضغط لتسهيل تتبعها، وتُستخدم عند تطوير الواجهة الأمامية في الفصل 29، لكنها تبطئ الواجهة فلا تُستخدم في غير ذلك.
+ويُلغى التفعيل بالرابط `?debug=0`. وتوجد قيمة أخرى هي `?debug=assets`، تحمّل ملفات JavaScript وCSS دون ضغط لتسهيل تتبعها، وتُستخدم عند تطوير الـ Frontend في الفصل 29، لكنها تبطئ الواجهة فلا تُستخدم في غير ذلك.
 
 بعد التفعيل تظهر أيقونة الحشرة في الشريط العلوي:
 
@@ -175,11 +175,11 @@ vals_list[0]["name"]
 
 ### كشف الأسماء التقنية
 
-عند تمرير المؤشر فوق عنوان أي Field في الـ Developer Mode، يظهر مربع بمعلوماته التقنية، ومنها الاسم التقني للـ Field، والـ Model الذي ينتمي إليه، ونوعه. فعنوان عمود **Email** في قائمة الـ Contacts يكشف أن الـ Field اسمه `email`، ونوعه `char`، وينتمي إلى `res.partner`.
+عند تمرير المؤشر فوق عنوان أي Field في الـ Developer Mode، يظهر مربع بمعلوماته التقنية، ومنها الاسم التقني للـ Field، والـ Model الذي ينتمي إليه، ونوعه. فعنوان Column **Email** في قائمة الـ Contacts يكشف أن الـ Field اسمه `email`، ونوعه `char`، وينتمي إلى `res.partner`.
 
 ![Field Tooltip](../assets/screenshots/06-development-tools-3.png)
 
-*الشكل 6.5: المعلومات التقنية لعمود Email في قائمة الـ Contacts.*
+*الشكل 6.5: المعلومات التقنية لـ Column Email في قائمة الـ Contacts.*
 
 ### قائمة أدوات المطور
 
@@ -192,19 +192,19 @@ vals_list[0]["name"]
 | الخيار | ما يعرضه |
 |---|---|
 | Fields | كل Fields الـ Model، بما فيها غير الظاهرة في الشاشة |
-| Model: `<model>` | سجل الـ Model نفسه في الـ Metadata |
-| Metadata | الـ ID الخاص بالسجل، والـ External ID إن وُجد، ومن أنشأه وعدّله ومتى |
-| Data | قيم كل Fields السجل الحالي كما تُقرأ من الـ Database |
-| ‏View: Form (أو List...) | سجل الـ View المعروضة، وفيه تعريفها بـ XML |
+| Model: `<model>` | Record الـ Model نفسه في الـ Metadata |
+| Metadata | الـ ID الخاص بالـ Record، والـ External ID إن وُجد، ومن أنشأه وعدّله ومتى |
+| Data | قيم كل Fields الـ Record الحالي كما تُقرأ من الـ Database |
+| ‏View: Form (أو List...) | Record الـ View المعروضة، وفيه تعريفها بـ XML |
 | Computed Arch | الـ XML النهائي للـ View بعد دمج كل التعديلات عليها |
 | Action | الـ Action الذي فتح الشاشة الحالية |
 
 > [!WARNING]
 > يتيح الخيار `View: Form` تعديل الـ View من الواجهة مباشرة، لكن التعديل يُحفظ في الـ Database وحدها. فلا يظهر في كود المشروع، ولا يصل إلى بقية الفريق، وقد يُستبدل عند تحديث الـ Module. لذلك يُستخدم هذا الخيار للقراءة فقط، وتُكتب التعديلات في الـ Module.
 
-### قائمة Technical
+### الـ Technical Menu
 
-في الـ Developer Mode تظهر قائمة **Settings ‣ Technical**، وتعرض الـ Metadata التي وصفها الفصل 03: الـ Models والـ Fields التابعة لكل منها، والـ Views، والـ Actions، والـ Menu Items، والـ Scheduled Actions، والـ Sequences، وغيرها. وهي المرجع الأسرع لمعرفة ما يعرفه النظام عن أي Model مثبت.
+في الـ Developer Mode يظهر Menu **Settings ‣ Technical**، وتعرض الـ Metadata التي وصفها الفصل 03: الـ Models والـ Fields التابعة لكل منها، والـ Views، والـ Actions، والـ Menu Items، والـ Scheduled Actions، والـ Sequences، وغيرها. وهي المرجع الأسرع لمعرفة ما يعرفه النظام عن أي Model مثبت.
 
 ![Models res.partner](../assets/screenshots/06-development-tools-4.png)
 
@@ -214,7 +214,7 @@ vals_list[0]["name"]
 
 ## Odoo Shell
 
-الـ **Odoo Shell** جلسة Python تفاعلية متصلة بـ Database معينة، ويتوفر فيها الـ Environment الخاص بـ Odoo جاهزًا. تُستخدم لتجربة استعلامات الـ ORM، وفحص البيانات، وإصلاحها، دون بناء واجهة أو كتابة Module.
+الـ **Odoo Shell** Python Session تفاعلية متصلة بـ Database معينة، ويتوفر فيها الـ Environment الخاص بـ Odoo جاهزًا. تُستخدم لتجربة Queries الـ ORM، وفحص البيانات، وإصلاحها، دون بناء واجهة أو كتابة Module.
 
 ```bash
 # Linux
@@ -226,7 +226,7 @@ vals_list[0]["name"]
 .\.venv\Scripts\python.exe odoo\odoo-bin shell -c config\odoo.conf -d hospital_dev
 ```
 
-يتوفر في الجلسة متغيران رئيسيان: `env`، وهو الـ Environment الذي يُستخدم للوصول إلى الـ Models، و`self`، وهو سجل المستخدم الذي تعمل به الجلسة (`env.user`)، أي الـ Superuser.
+يتوفر في الـ Session اثنان من الـ Variables الرئيسية: `env`، وهو الـ Environment الذي يُستخدم للوصول إلى الـ Models، و`self`، وهو Record المستخدم الذي تعمل به الـ Session (`env.user`)، أي الـ Superuser.
 
 ```python
 >>> partners = env["res.partner"].search([("name", "ilike", "test")])
@@ -240,9 +240,9 @@ res.partner(7,)
 
 ستتضح هذه الـ Methods في الفصل 13. والمهم هنا سلوكان في الـ Shell:
 
-**الصلاحيات.** تعمل الجلسة بحساب الـ Superuser، وهو حساب داخلي لا تنطبق عليه قيود الصلاحيات. وهذا يجعلها أداة مناسبة للفحص والإصلاح، لكنه يعني أيضًا أن نتائجها قد تختلف عما يراه مستخدم عادي.
+**الـ Permissions.** تعمل الـ Session بحساب الـ Superuser، وهو حساب داخلي لا تنطبق عليه قيود الـ Permissions. وهذا يجعلها أداة مناسبة للفحص والإصلاح، لكنه يعني أيضًا أن نتائجها قد تختلف عما يراه مستخدم عادي.
 
-**الـ Transaction.** التعديلات على البيانات داخل الـ Shell لا تُحفظ تلقائيًا. فعند الخروج من الجلسة يُلغى كل ما لم يُحفظ صراحةً (Rollback). ولحفظ التعديلات يجب استدعاء:
+**الـ Transaction.** التعديلات على البيانات داخل الـ Shell لا تُحفظ تلقائيًا. فعند الخروج من الـ Session يُلغى كل ما لم يُحفظ صراحةً (Rollback). ولحفظ التعديلات يجب استدعاء:
 
 ```python
 >>> env.cr.commit()
@@ -263,7 +263,7 @@ res.partner(7,)
 | أي View أو Action يعرض هذه الشاشة؟ | Developer Mode |
 | ما القيم التي تصل إلى هذه الـ Method، وما مسار التنفيذ داخلها؟ | Debugger |
 | لماذا رُفضت العملية أو ظهر الخطأ؟ | الـ Logs أولًا، ثم الـ Debugger عند موضع الخطأ |
-| ما نتيجة هذا الاستعلام على البيانات الحالية؟ | Odoo Shell |
+| ما نتيجة هذا الـ Query على البيانات الحالية؟ | Odoo Shell |
 | كيف أصلح بيانات خاطئة في Database التطوير؟ | ‏Odoo Shell مع `env.cr.commit()` |
 
 ---
@@ -271,11 +271,11 @@ res.partner(7,)
 ## Summary
 
 - يُشغَّل Odoo من VS Code بملف `launch.json`، مع `"justMyCode": false` للتوقف داخل كود Odoo.
-- الـ Breakpoint يوقف التنفيذ ويعرض قيم المتغيرات، ويُستخدم لفهم كود الـ Framework نفسه.
-- الـ Debugger مخصص لبيئة التطوير ذات العملية الواحدة، ولا يُستخدم في الـ Production.
-- الـ Developer Mode يكشف الأسماء التقنية للـ Fields والـ Models والـ Views، ولا يمنح صلاحيات إضافية.
+- الـ Breakpoint يوقف التنفيذ ويعرض قيم الـ Variables، ويُستخدم لفهم كود الـ Framework نفسه.
+- الـ Debugger مخصص للـ Development Environment ذات العملية الواحدة، ولا يُستخدم في الـ Production.
+- الـ Developer Mode يكشف الأسماء التقنية للـ Fields والـ Models والـ Views، ولا يمنح Permissions إضافية.
 - تعديل الـ Views من الواجهة يُحفظ في الـ Database فقط، ولا يُستخدم بديلًا عن الكود.
-- الـ Odoo Shell جلسة Python متصلة بالـ Database بصلاحيات الـ Superuser، وتعديلاتها تُلغى ما لم تُحفظ بـ `env.cr.commit()`.
+- الـ Odoo Shell Python Session متصلة بالـ Database بـ Permissions الـ Superuser، وتعديلاتها تُلغى ما لم تُحفظ بـ `env.cr.commit()`.
 
 ---
 
@@ -286,11 +286,11 @@ res.partner(7,)
 | Debugger | أداة توقف تنفيذ البرنامج وتعرض حالته |
 | Breakpoint | علامة على سطر يتوقف عنده التنفيذ |
 | `launch.json` | ملف إعدادات التشغيل والـ Debugging في VS Code |
-| `justMyCode` | إعداد يحدد هل يتوقف الـ Debugger داخل كود المكتبات أم لا |
+| `justMyCode` | إعداد يحدد هل يتوقف الـ Debugger داخل كود الـ Libraries أم لا |
 | Developer Mode | وضع في واجهة Odoo يعرض المعلومات والأدوات التقنية |
-| Technical Menu | قائمة في Settings تعرض الـ Metadata الخاصة بالنظام |
-| Odoo Shell | جلسة Python تفاعلية متصلة بـ Odoo Database |
-| `env` | الـ Environment الذي يُستخدم للوصول إلى الـ Models وبيانات الجلسة |
+| Technical Menu | ‏Menu في Settings تعرض الـ Metadata الخاصة بالنظام |
+| Odoo Shell | Python Session تفاعلية متصلة بـ Odoo Database |
+| `env` | الـ Environment الذي يُستخدم للوصول إلى الـ Models وبيانات الـ Session |
 | Transaction | مجموعة عمليات على الـ Database تُحفظ معًا أو تُلغى معًا |
 | Commit / Rollback | حفظ الـ Transaction أو إلغاؤها |
 
@@ -304,10 +304,10 @@ res.partner(7,)
 > - أن `justMyCode` غير معطل في `launch.json`، فيتجاهل الـ Debugger كود Odoo.
 > - أن Odoo يعمل من Terminal عادي وليس من VS Code، فالـ Debugger غير متصل به.
 
-**2.** ما الفرق بين المتغير `vals_list` في `create` والمتغير `vals` في `write`؟ استخدم الـ Debugger للتحقق.
+**2.** ما الفرق بين الـ Variable `vals_list` في `create` والـ Variable `vals` في `write`؟ استخدم الـ Debugger للتحقق.
 
 > [!success]- الإجابة
-> ‏`vals_list` في `create` قائمة من الـ `dict`، لأن `create` قد تُنشئ عدة سجلات بقيم مختلفة في استدعاء واحد. أما `vals` في `write` فهو `dict` واحد، لأن `write` تطبق القيم نفسها على كل السجلات الموجودة في `self`.
+> ‏`vals_list` في `create` List من الـ `dict`، لأن `create` قد تُنشئ عدة Records بقيم مختلفة في استدعاء واحد. أما `vals` في `write` فهو `dict` واحد، لأن `write` تطبق القيم نفسها على كل الـ Records الموجودة في `self`.
 
 **3.** طلب عميل إضافة شيء بجانب الـ Field المسمى Payment Terms في شاشة الـ Invoice. ما الخطوات لمعرفة ما يجب تعديله في الكود؟
 
@@ -319,7 +319,7 @@ res.partner(7,)
 > [!success]- الإجابة
 > لأن التعديل يُحفظ في الـ Database فقط، فلا يوجد في الـ Repository ولا يصل إلى بقية الفريق أو إلى الـ Production، وقد يُستبدل عند تحديث الـ Module.
 
-**5.** نفّذ مطور في الـ Odoo Shell أمرًا يغيّر أسماء عدد من الـ Contacts، ثم خرج من الجلسة. وعند فتح الواجهة وجد الأسماء دون تغيير. فسّر ذلك.
+**5.** نفّذ مطور في الـ Odoo Shell أمرًا يغيّر أسماء عدد من الـ Contacts، ثم خرج من الـ Session. وعند فتح الواجهة وجد الأسماء دون تغيير. فسّر ذلك.
 
 > [!success]- الإجابة
 > الـ Shell لا يحفظ التعديلات تلقائيًا، ويُلغي الـ Transaction عند الخروج. كان يجب استدعاء `env.cr.commit()` قبل الخروج لحفظ التعديلات.
@@ -327,7 +327,7 @@ res.partner(7,)
 **6.** نتيجة `search_count` على Model معين في الـ Shell أكبر مما يراه مستخدم عادي في الواجهة. هل هذا خطأ؟
 
 > [!success]- الإجابة
-> ليس بالضرورة. الـ Shell يعمل بصلاحيات الـ Superuser فيرى كل السجلات، بينما يخضع المستخدم العادي لقيود الصلاحيات التي قد تخفي بعضها.
+> ليس بالضرورة. الـ Shell يعمل بـ Permissions الـ Superuser فيرى كل الـ Records، بينما يخضع المستخدم العادي لقيود الـ Permissions التي قد تخفي بعضها.
 
 ---
 

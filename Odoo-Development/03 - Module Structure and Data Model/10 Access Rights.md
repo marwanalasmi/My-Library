@@ -18,7 +18,7 @@ status: complete
 - [[#Access Records|Access Records]]
 - [[#كيف يقرر Odoo السماح أو الرفض|كيف يقرر Odoo السماح أو الرفض]]
 - ‏[[#‏Superuser وAdministrator|Superuser وAdministrator]]
-- [[#صلاحيات نظام المستشفى|صلاحيات نظام المستشفى]]
+- [[#Permissions نظام المستشفى|Permissions نظام المستشفى]]
 - [[#ملاحظة للانتقال من الإصدارات السابقة|ملاحظة للانتقال من الإصدارات السابقة]]
 - [[#Summary|Summary]]
 - [[#Key Terms|Key Terms]]
@@ -29,9 +29,9 @@ status: complete
 
 ## Introduction
 
-انتهى الفصل السابق بـ Model لا يصل إليه أي مستخدم. وهذا ليس خللًا، بل مبدأ في تصميم Odoo: **لا يملك المستخدم أي صلاحية على أي Model ما لم تُمنح له صراحةً**. ويسمى هذا المبدأ في أمن المعلومات **Deny by Default**، وهو يضمن أن نسيان تعريف صلاحية يؤدي إلى منع الوصول، لا إلى كشف البيانات.
+انتهى الفصل السابق بـ Model لا يصل إليه أي مستخدم. وهذا ليس خللًا، بل مبدأ في تصميم Odoo: **لا يملك المستخدم أي Permission على أي Model ما لم تُمنح له صراحةً**. ويسمى هذا المبدأ في أمن المعلومات **Deny by Default**، وهو يضمن أن نسيان تعريف Permission يؤدي إلى منع الوصول، لا إلى كشف البيانات.
 
-يعرض هذا الفصل طريقة منح الصلاحيات في Odoo 20: تعريف Groups للمستخدمين، وتنظيمها في Privileges، ثم ربطها بالـ Models عبر Access Records. ويقتصر على الصلاحيات على مستوى الـ Model، أي من يستطيع قراءة المرضى أو إنشاءهم أو تعديلهم أو حذفهم. أما تقييد الوصول إلى سجلات معينة، كأن يرى الطبيب مرضاه فقط، فيبنى على المفاهيم نفسها في الفصل 25.
+يعرض هذا الفصل طريقة منح الـ Permissions في Odoo 20: تعريف Groups للمستخدمين، وتنظيمها في Privileges، ثم ربطها بالـ Models عبر Access Records. ويقتصر على الـ Permissions على مستوى الـ Model، أي من يستطيع قراءة المرضى أو إنشاءهم أو تعديلهم أو حذفهم. أما تقييد الوصول إلى Records معينة، كأن يرى الطبيب مرضاه فقط، فيبنى على المفاهيم نفسها في الفصل 25.
 
 ---
 
@@ -49,21 +49,21 @@ status: complete
 
 ## ‏Security Model في Odoo
 
-يقوم نظام الصلاحيات في Odoo على ثلاثة مستويات، يبني كل منها على ما قبله:
+يقوم نظام الـ Permissions في Odoo على ثلاثة مستويات، يبني كل منها على ما قبله:
 
 | المستوى | السؤال | الأداة في Odoo 20 |
 |---|---|---|
-| الـ Model | هل يستطيع المستخدم قراءة هذا النوع من السجلات أو إنشاءه أو تعديله أو حذفه؟ | ‏Access Records دون Domain (هذا الفصل) |
-| الـ Record | أي السجلات من هذا النوع يستطيع الوصول إليها؟ | ‏Access Records مع Domain (الفصل 25) |
-| الـ Field | هل يرى هذا الـ Field أصلًا؟ | الخاصية `groups` على الـ Field (الفصل 25) |
+| الـ Model | هل يستطيع المستخدم قراءة هذا النوع من الـ Records أو إنشاءه أو تعديله أو حذفه؟ | ‏Access Records دون Domain (هذا الفصل) |
+| الـ Record | أي الـ Records من هذا النوع يستطيع الوصول إليها؟ | ‏Access Records مع Domain (الفصل 25) |
+| الـ Field | هل يرى هذا الـ Field أصلًا؟ | الـ Attribute `groups` على الـ Field (الفصل 25) |
 
-وكل هذه المستويات تُطبَّق في الـ ORM، فتسري على كل طلب مهما كان مصدره، كما وضّح الفصل 03. أما إخفاء قائمة أو زر في الواجهة فليس صلاحية بالمعنى الأمني، بل تحسين لتجربة المستخدم، لأن العملية نفسها تبقى ممكنة عبر الـ API إذا سمحت بها الصلاحيات.
+وكل هذه المستويات تُطبَّق في الـ ORM، فتسري على كل Request مهما كان مصدره، كما وضّح الفصل 03. أما إخفاء Menu أو زر في الواجهة فليس Permission بالمعنى الأمني، بل تحسين لتجربة المستخدم، لأن العملية نفسها تبقى ممكنة عبر الـ API إذا سمحت بها الـ Permissions.
 
 ---
 
 ## Groups
 
-الـ **Group** (`res.groups`) مجموعة من المستخدمين تُمنح صلاحيات مشتركة. ولا تُمنح الصلاحيات في Odoo لمستخدم مباشرة أبدًا، بل لـ Groups، ثم يُضاف المستخدم إلى الـ Groups المناسبة لدوره. وهذا يجعل إدارة الصلاحيات قائمة على الأدوار (Role-based)، فيكفي عند تعيين موظف استقبال جديد أن يُضاف إلى Group موظفي الاستقبال.
+الـ **Group** (`res.groups`) مجموعة من المستخدمين تُمنح Permissions مشتركة. ولا تُمنح الـ Permissions في Odoo لمستخدم مباشرة أبدًا، بل لـ Groups، ثم يُضاف المستخدم إلى الـ Groups المناسبة لدوره. وهذا يجعل إدارة الـ Permissions قائمة على الأدوار (Role-based)، فيكفي عند تعيين موظف استقبال جديد أن يُضاف إلى Group موظفي الاستقبال.
 
 ### Base Groups
 
@@ -80,7 +80,7 @@ status: complete
 
 ### Implied Groups
 
-يمكن أن يتضمن Group آخر، عبر الـ Field المسمى `implied_ids`. فإذا كان Group المدير يتضمن Group موظف الاستقبال، فإن كل مستخدم يُضاف إلى المدير يكتسب تلقائيًا كل صلاحيات موظف الاستقبال. وبهذا تُبنى هرمية للأدوار دون تكرار الصلاحيات في كل مستوى.
+يمكن أن يتضمن Group آخر، عبر الـ Field المسمى `implied_ids`. فإذا كان Group المدير يتضمن Group موظف الاستقبال، فإن كل مستخدم يُضاف إلى المدير يكتسب تلقائيًا كل Permissions موظف الاستقبال. وبهذا تُبنى هرمية للأدوار دون تكرار الـ Permissions في كل مستوى.
 
 ---
 
@@ -88,7 +88,7 @@ status: complete
 
 قد يعرّف التطبيق الواحد عدة Groups متدرجة، مثل User وAdministrator. وفي Odoo 20 تُجمع هذه الـ Groups تحت **Privilege** (`res.groups.privilege`)، ويُربط الـ Privilege بـ Category من تصنيفات الـ Modules.
 
-ويظهر أثر هذا التنظيم في شاشة المستخدم: يُعرض كل Privilege صفًا واحدًا، يختار فيه المسؤول مستوى واحدًا من الـ Groups التابعة له، بدل قائمة طويلة من المربعات.
+ويظهر أثر هذا التنظيم في شاشة المستخدم: يُعرض كل Privilege Row واحدًا، يختار فيه المسؤول مستوى واحدًا من الـ Groups التابعة له، بدل قائمة طويلة من المربعات.
 
 ![Hospital Access Rights](../assets/screenshots/10-access-rights-1.png)
 
@@ -105,14 +105,14 @@ id,name,model_id,group_id/id,operation,domain
 access_hospital_patient_receptionist,hospital.patient receptionist,hospital.patient,hospital.group_hospital_receptionist,cru,
 ```
 
-| العمود | المحتوى |
+| الـ Column | المحتوى |
 |---|---|
-| `id` | الـ External ID الخاص بالسجل، ويكون فريدًا داخل الـ Module |
+| `id` | الـ External ID الخاص بالـ Record، ويكون فريدًا داخل الـ Module |
 | `name` | وصف مقروء |
 | `model_id` | الاسم التقني للـ Model |
 | `group_id/id` | الـ External ID الخاص بالـ Group |
 | `operation` | العمليات المسموح بها |
-| `domain` | شرط يقيد السجلات، ويُترك فارغًا في صلاحيات مستوى الـ Model |
+| `domain` | شرط يقيد الـ Records، ويُترك فارغًا في Permissions مستوى الـ Model |
 
 ### `operation`
 
@@ -129,7 +129,7 @@ access_hospital_patient_receptionist,hospital.patient receptionist,hospital.pati
 
 ### الـ Group الفارغ
 
-إذا تُرك العمود `group_id/id` فارغًا، يصبح الـ Access Record **Restriction** يسري على كل المستخدمين، بدل أن يكون **Permission** يمنح صلاحية لـ Group. ولا معنى لهذا النوع إلا مع Domain، ويُستخدم مثلًا لعزل بيانات الشركات عن بعضها، وهو ما يعرضه الفصل 25.
+إذا تُرك الـ Column `group_id/id` فارغًا، يصبح الـ Access Record **Restriction** يسري على كل المستخدمين، بدل أن يكون **Permission** يمنح Permission لـ Group. ولا معنى لهذا النوع إلا مع Domain، ويُستخدم مثلًا لعزل بيانات الشركات عن بعضها، وهو ما يعرضه الفصل 25.
 
 ---
 
@@ -141,7 +141,7 @@ access_hospital_patient_receptionist,hospital.patient receptionist,hospital.pati
 2. إذا لم يسمح أي Group بالعملية، تُرفض.
 3. إذا وُجدت **Restrictions**، يجب أن تتحقق كلها، فتُدمج بـ AND.
 
-وعند الرفض يرفع الـ ORM استثناء `AccessError` برسالة مثل:
+وعند الرفض يرفع الـ ORM Exception `AccessError` برسالة مثل:
 
 ```text
 You are not allowed to access 'Patient' (hospital.patient) records.
@@ -153,7 +153,7 @@ This operation is allowed for the following groups:
 Contact your administrator to request access if necessary.
 ```
 
-وتسرد الرسالة الـ Groups التي تملك الصلاحية، فتساعد المسؤول على معرفة ما ينقص المستخدم.
+وتسرد الرسالة الـ Groups التي تملك الـ Permission، فتساعد المسؤول على معرفة ما ينقص المستخدم.
 
 ---
 
@@ -161,15 +161,15 @@ Contact your administrator to request access if necessary.
 
 يوجد في كل Database حسابان يختلط أمرهما كثيرًا:
 
-**الـ Superuser** هو المستخدم الداخلي `__system__` (`base.user_root`). تتجاوز العمليات التي تُنفَّذ بصلاحياته كل قواعد الصلاحيات. ولا يُستخدم لتسجيل الدخول، بل تعمل به عمليات داخلية مثل تثبيت الـ Modules والـ Odoo Shell.
+**الـ Superuser** هو المستخدم الداخلي `__system__` (`base.user_root`). تتجاوز العمليات التي تُنفَّذ بالـ Permissions الخاصة به كل الـ Access Rules. ولا يُستخدم لتسجيل الدخول، بل تعمل به عمليات داخلية مثل تثبيت الـ Modules والـ Odoo Shell.
 
-**الـ Administrator** هو المستخدم `admin` (`base.user_admin`). مستخدم عادي من حيث آلية الصلاحيات، لكنه ينتمي إلى Groups الإدارة في كل التطبيقات. ويخضع لقواعد الصلاحيات كأي مستخدم، ولذلك لم يستطع الوصول إلى `hospital.patient` قبل تعريف صلاحياته.
+**الـ Administrator** هو المستخدم `admin` (`base.user_admin`). مستخدم عادي من حيث آلية الـ Permissions، لكنه ينتمي إلى Groups الإدارة في كل التطبيقات. ويخضع للـ Access Rules كأي مستخدم، ولذلك لم يستطع الوصول إلى `hospital.patient` قبل تعريف الـ Permissions الخاصة به.
 
-ويترتب على هذا الفرق أن اختبار الصلاحيات بالدخول بحساب `admin` وحده لا يكفي. فالمسؤول يملك صلاحيات واسعة تخفي الأخطاء التي سيواجهها المستخدم العادي، ولذلك يُختبر كل دور بحساب ينتمي إليه فعلًا.
+ويترتب على هذا الفرق أن اختبار الـ Permissions بالدخول بحساب `admin` وحده لا يكفي. فالمسؤول يملك Permissions واسعة تخفي الأخطاء التي سيواجهها المستخدم العادي، ولذلك يُختبر كل دور بحساب ينتمي إليه فعلًا.
 
 ---
 
-## صلاحيات نظام المستشفى
+## Permissions نظام المستشفى
 
 حدد Project 1 ثلاثة أدوار داخلية: موظف الاستقبال، والطبيب، والمدير. ويُعرَّف لها Privilege باسم Hospital، وثلاثة Groups متدرجة.
 
@@ -210,12 +210,12 @@ Contact your administrator to request access if necessary.
 </odoo>
 ```
 
-يستخدم الملف عناصر شرحها الفصل 08، وتذكيرًا بأهمها:
+يستخدم الملف Elements شرحها الفصل 08، وتذكيرًا بأهمها:
 
-- ‏`ref="..."` يشير إلى سجل آخر بالـ External ID الخاص به. والإشارة دون اسم Module، مثل `ref('group_hospital_receptionist')`، تعني سجلًا في الـ Module نفسه.
-- ‏`eval="[(4, ref(...))]"` يضيف سجلًا إلى Field من نوع Many2many دون حذف ما فيه. وستُعرض أوامر هذا النوع من الـ Fields في الفصل 12.
+- ‏`ref="..."` يشير إلى Record آخر بالـ External ID الخاص به. والإشارة دون اسم Module، مثل `ref('group_hospital_receptionist')`، تعني Record في الـ Module نفسه.
+- ‏`eval="[(4, ref(...))]"` يضيف Record إلى Field من نوع Many2many دون حذف ما فيه. وستُعرض أوامر هذا النوع من الـ Fields في الفصل 12.
 - يتضمن Group موظف الاستقبال الـ Group المسمى `base.group_partner_manager`، وهو ما يظهر في الواجهة باسم Contact Creation. فالمستخدم الداخلي في Odoo 20 يملك قراءة الـ Contacts فقط، وموظف الاستقبال يحتاج إلى إنشاء Contacts المرضى وتعديل بيانات اتصالهم، كما سيظهر في الفصلين 16 و18.
-- يتضمن Group المدير الـ Groups الأخرى، فيكتسب صلاحياتهما. ويضيف الـ Field المسمى `user_ids` المستخدم `admin` إلى هذا الـ Group ليتمكن المطور من استخدام النظام مباشرة بعد التثبيت.
+- يتضمن Group المدير الـ Groups الأخرى، فيكتسب الـ Permissions الخاصة بهما. ويضيف الـ Field المسمى `user_ids` المستخدم `admin` إلى هذا الـ Group ليتمكن المطور من استخدام النظام مباشرة بعد التثبيت.
 
 ### الـ Access Records
 
@@ -228,13 +228,13 @@ access_hospital_patient_doctor,hospital.patient doctor,hospital.patient,hospital
 access_hospital_patient_manager,hospital.patient manager,hospital.patient,hospital.group_hospital_manager,crud,
 ```
 
-| الـ Group | الصلاحية على المرضى | المبرر |
+| الـ Group | الـ Permission على المرضى | المبرر |
 |---|---|---|
 | Receptionist | `cru` | يسجل المرضى ويحدّث بياناتهم، ولا يحذفهم |
 | Doctor | `r` | يطّلع على بيانات المريض، ولا يعدّل بيانات التسجيل |
 | Manager | `crud` | كل العمليات |
 
-لا يملك أي Group سوى المدير صلاحية الحذف. فحذف ملف مريض قرار إداري، والمسار المعتاد له هو الأرشفة عبر الـ Field المسمى `active`، وهي عملية تعديل لا حذف.
+لا يملك أي Group سوى المدير Permission الحذف. فحذف ملف مريض قرار إداري، والمسار المعتاد له هو الأرشفة عبر الـ Field المسمى `active`، وهي عملية تعديل لا حذف.
 
 ### الـ Manifest
 
@@ -263,34 +263,34 @@ access_hospital_patient_manager,hospital.patient manager,hospital.patient,hospit
 
 يأتي ملف الـ Groups قبل ملف الـ Access Records، لأن كل سطر في الثاني يشير إلى Group معرّف في الأول.
 
-بعد تحديث الـ Module، يمكن التحقق من الـ Groups وصلاحياتها في **Settings ‣ Users & Companies ‣ Groups**، ومن الـ Access Records في **Settings ‣ Technical ‣ Security ‣ Access** بعد تفعيل الـ Developer Mode.
+بعد تحديث الـ Module، يمكن التحقق من الـ Groups والـ Permissions الخاصة بها في **Settings ‣ Users & Companies ‣ Groups**، ومن الـ Access Records في **Settings ‣ Technical ‣ Security ‣ Access** بعد تفعيل الـ Developer Mode.
 
 ---
 
 ## ملاحظة للانتقال من الإصدارات السابقة
 
-يختلف نظام الصلاحيات في Odoo 20 جوهريًا عما سبقه، ويحتاج المطور الذي يعمل على إصدارات سابقة، أو يرقّي Module منها، إلى معرفة الفرق:
+يختلف نظام الـ Permissions في Odoo 20 جوهريًا عما سبقه، ويحتاج المطور الذي يعمل على إصدارات سابقة، أو يرقّي Module منها، إلى معرفة الفرق:
 
 | | ‏Odoo 18 وما قبله | Odoo 20 |
 |---|---|---|
-| صلاحيات مستوى الـ Model | ‏`ir.model.access` في الملف `ir.model.access.csv` بأعمدة `perm_read` و`perm_write` و`perm_create` و`perm_unlink` | ‏`ir.access` في الملف `ir.access.csv` بالعمود `operation` |
-| صلاحيات مستوى السجل | ‏`ir.rule` في ملفات XML | ‏`ir.access` نفسه مع `domain` |
+| Permissions مستوى الـ Model | ‏`ir.model.access` في الملف `ir.model.access.csv` بـ Columns `perm_read` و`perm_write` و`perm_create` و`perm_unlink` | ‏`ir.access` في الملف `ir.access.csv` بالـ Column `operation` |
+| Permissions مستوى الـ Record | ‏`ir.rule` في ملفات XML | ‏`ir.access` نفسه مع `domain` |
 | تجميع الـ Groups | ‏`category_id` على الـ Group | ‏`privilege_id` على الـ Group، والـ Category على الـ Privilege |
 | ‏Groups المستخدم | `groups_id` | `group_ids` |
 
-ظهر هذا التغيير في الإصدار الوسيط `saas-19.4`، وأصبح جزءًا من Odoo 20. ويتضمن الـ Source Code سكربت ترقية آليًا يحوّل الصيغة القديمة إلى الجديدة عند ترقية الـ Modules، وسيتناوله الفصل 33. لكن أي توثيق أو مثال منشور قبل Odoo 20 يستخدم الصيغة القديمة، وهو ما يجب الانتباه إليه عند الرجوع إلى المصادر.
+ظهر هذا التغيير في الإصدار الوسيط `saas-19.4`، وأصبح جزءًا من Odoo 20. ويتضمن الـ Source Code Upgrade Script آليًا يحوّل الصيغة القديمة إلى الجديدة عند Upgrade الـ Modules، وسيتناوله الفصل 33. لكن أي توثيق أو مثال منشور قبل Odoo 20 يستخدم الصيغة القديمة، وهو ما يجب الانتباه إليه عند الرجوع إلى المصادر.
 
 ---
 
 ## Summary
 
-- يتبع Odoo مبدأ Deny by Default: لا صلاحية لأي مستخدم على أي Model إلا بمنح صريح.
-- تُمنح الصلاحيات لـ Groups، ويُضاف المستخدمون إلى الـ Groups بحسب أدوارهم.
+- يتبع Odoo مبدأ Deny by Default: لا Permission لأي مستخدم على أي Model إلا بمنح صريح.
+- تُمنح الـ Permissions لـ Groups، ويُضاف المستخدمون إلى الـ Groups بحسب أدوارهم.
 - الـ Implied Groups تبني هرمية الأدوار، والـ Privilege يجمع الـ Groups المتدرجة لتطبيق واحد.
 - الـ Access Record يربط Model وGroup وعمليات من `crud`، ويُكتب في `ir.access.csv`.
 - الـ Permissions تُدمج بـ OR والـ Restrictions بـ AND، والرفض يرفع `AccessError`.
-- الـ Superuser يتجاوز الصلاحيات، أما `admin` فمستخدم يخضع لها.
-- يختلف نظام الصلاحيات في Odoo 20 عن الإصدارات السابقة، فيجب الانتباه إلى إصدار أي مصدر يُرجع إليه.
+- الـ Superuser يتجاوز الـ Permissions، أما `admin` فمستخدم يخضع لها.
+- يختلف نظام الـ Permissions في Odoo 20 عن الإصدارات السابقة، فيجب الانتباه إلى إصدار أي مصدر يُرجع إليه.
 
 ---
 
@@ -298,16 +298,16 @@ access_hospital_patient_manager,hospital.patient manager,hospital.patient,hospit
 
 | المصطلح | التعريف |
 |---|---|
-| Deny by Default | مبدأ يمنع الوصول ما لم تُمنح صلاحية صريحة |
-| Group | مجموعة مستخدمين تُمنح صلاحيات مشتركة (`res.groups`) |
+| Deny by Default | مبدأ يمنع الوصول ما لم تُمنح Permission صريحة |
+| Group | مجموعة مستخدمين تُمنح Permissions مشتركة (`res.groups`) |
 | Implied Group | ‏Group يكتسبه المستخدم تلقائيًا من Group آخر ينتمي إليه |
 | Privilege | تجميع لـ Groups متدرجة تخص تطبيقًا واحدًا (`res.groups.privilege`) |
-| Access Record | سجل يربط Model وGroup وعمليات مسموحة (`ir.access`) |
-| Permission | ‏Access Record مرتبط بـ Group، يمنح صلاحية |
+| Access Record | Record يربط Model وGroup وعمليات مسموحة (`ir.access`) |
+| Permission | ‏Access Record مرتبط بـ Group، يمنح Permission |
 | Restriction | ‏Access Record دون Group، يقيد الوصول لكل المستخدمين |
 | CRUD | العمليات الأربع: Create وRead وUpdate وDelete |
-| `AccessError` | الاستثناء الذي يُرفع عند رفض عملية لنقص الصلاحية |
-| Superuser | المستخدم الداخلي الذي يتجاوز كل قواعد الصلاحيات |
+| `AccessError` | الـ Exception الذي يُرفع عند رفض عملية لنقص الـ Permission |
+| Superuser | المستخدم الداخلي الذي يتجاوز كل الـ Access Rules |
 
 ---
 
@@ -316,32 +316,32 @@ access_hospital_patient_manager,hospital.patient manager,hospital.patient,hospit
 **1.** لماذا كان المستخدم `admin` يُرفض عند محاولة قراءة المرضى في نهاية الفصل 09، مع أنه مدير النظام؟
 
 > [!success]- الإجابة
-> لأن `admin` مستخدم عادي من حيث آلية الصلاحيات، ولم يكن هناك أي Access Record يمنح أي Group صلاحية على `hospital.patient`. وفق مبدأ Deny by Default، يُرفض الوصول لكل من لم تُمنح له صلاحية.
+> لأن `admin` مستخدم عادي من حيث آلية الـ Permissions، ولم يكن هناك أي Access Record يمنح أي Group Permission على `hospital.patient`. وفق مبدأ Deny by Default، يُرفض الوصول لكل من لم تُمنح له Permission.
 
-**2.** مستخدم ينتمي إلى Group موظف الاستقبال وGroup الطبيب معًا. ما العمليات المتاحة له على المرضى وفق صلاحيات هذا الفصل؟
+**2.** مستخدم ينتمي إلى Group موظف الاستقبال وGroup الطبيب معًا. ما العمليات المتاحة له على المرضى وفق Permissions هذا الفصل؟
 
 > [!success]- الإجابة
 > الإنشاء والقراءة والتعديل. الـ Permissions تُدمج بـ OR، فيكفي أن يسمح أحد الـ Groups بالعملية. والحذف غير متاح لأن أيًا منهما لا يمنحه.
 
-**3.** ما الذي يحدث إذا وُضع السطر الخاص بالـ Manager في `ir.access.csv` مع ترك العمود `group_id/id` فارغًا؟
+**3.** ما الذي يحدث إذا وُضع السطر الخاص بالـ Manager في `ir.access.csv` مع ترك الـ Column `group_id/id` فارغًا؟
 
 > [!success]- الإجابة
-> يصبح السجل Restriction يسري على كل المستخدمين بدل Permission تخص المدير. ولأنه دون Domain فلا يقيد أي سجلات، والمدير يفقد الصلاحية التي كان يُفترض أن يمنحها له السطر.
+> يصبح الـ Record Restriction يسري على كل المستخدمين بدل Permission تخص المدير. ولأنه دون Domain فلا يقيد أي Records، والمدير يفقد الـ Permission التي كان يُفترض أن يمنحها له السطر.
 
-**4.** أُخفيت قائمة المرضى عن موظفي المختبر، لكن أحدهم استطاع قراءة بيانات المرضى عبر الـ API. ما الخطأ في التصميم؟
-
-> [!success]- الإجابة
-> الاعتماد على إخفاء القائمة بوصفه صلاحية. إخفاء عناصر الواجهة لا يمنع العملية، والصلاحية الفعلية تُطبَّق في الـ ORM عبر الـ Access Records. يجب ألا يملك Group موظفي المختبر أي Access Record يسمح بالقراءة.
-
-**5.** لماذا يُختبر نظام الصلاحيات بحسابات تنتمي إلى كل دور، بدل الاكتفاء بحساب `admin`؟
+**4.** أُخفي Menu المرضى عن موظفي المختبر، لكن أحدهم استطاع قراءة بيانات المرضى عبر الـ API. ما الخطأ في التصميم؟
 
 > [!success]- الإجابة
-> لأن `admin` ينتمي إلى Groups الإدارة في كل التطبيقات، فيملك صلاحيات تخفي النقص الذي سيواجهه المستخدمون العاديون. الاختبار بحساب الدور نفسه هو ما يكشف الصلاحيات الناقصة أو الزائدة.
+> الاعتماد على إخفاء الـ Menu بوصفه Permission. إخفاء Elements الواجهة لا يمنع العملية، والـ Permission الفعلية تُطبَّق في الـ ORM عبر الـ Access Records. يجب ألا يملك Group موظفي المختبر أي Access Record يسمح بالقراءة.
 
-**6.** وجدت مثالًا في مدونة يحتوي ملف `ir.model.access.csv` بالأعمدة `perm_read,perm_write,perm_create,perm_unlink`. ما الذي تستنتجه؟ وكيف تكتب السطر `1,1,1,0` بصيغة Odoo 20؟
+**5.** لماذا يُختبر نظام الـ Permissions بحسابات تنتمي إلى كل دور، بدل الاكتفاء بحساب `admin`؟
 
 > [!success]- الإجابة
-> المثال مكتوب لإصدار سابق لـ Odoo 20. والقيم `1,1,1,0` تعني القراءة والتعديل والإنشاء دون الحذف، وتُكتب في Odoo 20 في العمود `operation` بالقيمة `cru`.
+> لأن `admin` ينتمي إلى Groups الإدارة في كل التطبيقات، فيملك Permissions تخفي النقص الذي سيواجهه المستخدمون العاديون. الاختبار بحساب الدور نفسه هو ما يكشف الـ Permissions الناقصة أو الزائدة.
+
+**6.** وجدت مثالًا في مدونة يحتوي ملف `ir.model.access.csv` بالـ Columns `perm_read,perm_write,perm_create,perm_unlink`. ما الذي تستنتجه؟ وكيف تكتب السطر `1,1,1,0` بصيغة Odoo 20؟
+
+> [!success]- الإجابة
+> المثال مكتوب لإصدار سابق لـ Odoo 20. والقيم `1,1,1,0` تعني القراءة والتعديل والإنشاء دون الحذف، وتُكتب في Odoo 20 في الـ Column `operation` بالقيمة `cru`.
 
 ---
 

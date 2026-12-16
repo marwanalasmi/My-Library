@@ -21,14 +21,14 @@ status: complete
 
 ## Overview
 
-يربط هذا المشروع نظام المستشفى بما حوله: بالـ Contacts، والمحاسبة، والبريد، والجدولة الآلية، ويحكم الصلاحيات على مستوى السجل والشركة. وفي نهايته تتحقق كل الـ Requirements العشرة التي حللها Project 1، عدا الحجز من الموقع الذي يبنيه الباب 7.
+يربط هذا المشروع نظام المستشفى بما حوله: بالـ Contacts، والمحاسبة، والبريد، والجدولة الآلية، ويحكم الـ Permissions على مستوى الـ Record والشركة. وفي نهايته تتحقق كل الـ Requirements العشرة التي حللها Project 1، عدا الحجز من الموقع الذي يبنيه الباب 7.
 
 | الجزء | يعتمد على |
 |---|---|
 | ربط الـ Contacts بالمرضى | الفصل 22 |
-| الـ Chatter والتتبع والقوالب | الفصل 23 |
+| الـ Chatter والتتبع والـ Templates | الفصل 23 |
 | الفوترة في Module مستقل | الفصل 24 |
-| صلاحيات الأطباء والفروع | الفصل 25 |
+| Permissions الأطباء والفروع | الفصل 25 |
 | التذكير والإلغاء الآلي | الفصل 26 |
 
 ---
@@ -48,7 +48,7 @@ status: complete
 ### 2. `hospital_account`
 
 - منتج الكشف على الطبيب، وزر إنشاء الفاتورة للمواعيد المنتهية، وحالة الدفع في الموعد.
-- صلاحية الفوترة لموظف الاستقبال تُضاف من هذا الـ Module وحده.
+- Permission الفوترة لموظف الاستقبال تُضاف من هذا الـ Module وحده.
 - يُثبَّت تلقائيًا عند تثبيت `hospital` و`account`.
 
 ### 3. التحقق من الاستقلال
@@ -75,7 +75,7 @@ status: complete
 | # | الفحص | المتوقع |
 |---|---|---|
 | 1 | ‏`dr.yousef` يفتح قائمة المواعيد | مواعيده فقط |
-| 2 | ‏`dr.yousef` يفتح رابط موعد لـ `dr.omar` مباشرة | رسالة رفض صلاحية |
+| 2 | ‏`dr.yousef` يفتح رابط موعد لـ `dr.omar` مباشرة | رسالة رفض Permission |
 | 3 | ‏`dr.yousef` يضيف سطر وصفة إلى موعده | مسموح |
 | 4 | ‏`reception.main` تفتح موعدًا | لا يظهر تبويب ملاحظات الطبيب |
 | 5 | ‏`reception.north` تفتح قائمة المرضى | مرضى North Branch فقط |
@@ -129,9 +129,9 @@ status: complete
 > access_hospital_appointment_reschedule_receptionist,hospital.appointment.reschedule receptionist,hospital.appointment.reschedule,hospital.group_hospital_receptionist,crud,
 > ```
 >
-> تقرأ هذه الأسطر بالترتيب: لكل Model، Permissions الأدوار الثلاثة، ثم Restriction الشركة إن وُجدت. والتخصصات وأسطر الوصفة دون Restriction شركة: التخصصات مشتركة بين الفروع، وأسطر الوصفة تتبع صلاحية الموعد الذي يخضع بدوره لعزل الشركة.
+> تقرأ هذه الأسطر بالترتيب: لكل Model، Permissions الأدوار الثلاثة، ثم Restriction الشركة إن وُجدت. والتخصصات وأسطر الوصفة دون Restriction شركة: التخصصات مشتركة بين الفروع، وأسطر الوصفة تتبع Permission الموعد الذي يخضع بدوره لعزل الشركة.
 
-> [!success]- قالب التذكير
+> [!success]- Template التذكير
 > ```xml
 > <record id="mail_template_appointment_reminder" model="mail.template">
 >     <field name="name">Appointment: Reminder</field>
@@ -152,15 +152,15 @@ status: complete
 > ```
 
 > [!success]- نتائج الفحصين 2 و8 بالتفصيل
-> **الفحص 2:** يفتح `dr.yousef` رابط موعد لا يحقق Domain صلاحيته، فيرفع الـ ORM `AccessError` برسالة تذكر أنه لا يستطيع الوصول إلى سجلات Appointment. ولا تكشف الرسالة أي بيان من الموعد.
+> **الفحص 2:** يفتح `dr.yousef` رابط موعد لا يحقق الـ Domain الخاص بالـ Permission عليه، فيرفع الـ ORM `AccessError` برسالة تذكر أنه لا يستطيع الوصول إلى Records Appointment. ولا تكشف الرسالة أي بيان من الموعد.
 >
-> **الفحص 8:** لا يظهر زر Create Invoice لأنه مقيد بـ `groups="hospital.group_hospital_receptionist"`. وعند استدعاء `action_create_invoice` عبر الـ API، يصل التنفيذ إلى `create` على `account.move`، فيرفض الـ ORM العملية لأن Group الأطباء لا يتضمن `account.group_account_invoice`. فالحماية الفعلية من صلاحيات `account.move`، لا من إخفاء الزر.
+> **الفحص 8:** لا يظهر زر Create Invoice لأنه مقيد بـ `groups="hospital.group_hospital_receptionist"`. وعند استدعاء `action_create_invoice` عبر الـ API، يصل التنفيذ إلى `create` على `account.move`، فيرفض الـ ORM العملية لأن Group الأطباء لا يتضمن `account.group_account_invoice`. فالحماية الفعلية من Permissions `account.move`، لا من إخفاء الزر.
 
 > [!success]- ‏`docs/security-review.md` نموذجي
 > | الموضع | استخدام `sudo` | السبب | ما يُعاد للمستخدم | التقييم |
 > |---|---|---|---|---|
 > | `_check_doctor_availability` | ‏`search_count` على المواعيد | فحص التعارض يحتاج رؤية كل مواعيد الطبيب، ومنها ما لا يراه المستخدم | رسالة بوجود تعارض، دون بيانات الموعد الآخر | سليم |
-> | `_cron_send_reminders` | قراءة `hospital.send_reminders` من `ir.config_parameter` | صلاحيات `ir.config_parameter` مقصورة على Group المسؤولين `base.group_system`، و`sudo` يضمن قراءة الإعداد أيًّا كان مستخدم الـ Cron | قيمة منطقية واحدة لا تُعرض لأحد | سليم |
+> | `_cron_send_reminders` | قراءة `hospital.send_reminders` من `ir.config_parameter` | Permissions `ir.config_parameter` مقصورة على Group المسؤولين `base.group_system`، و`sudo` يضمن قراءة الإعداد أيًّا كان مستخدم الـ Cron | قيمة منطقية واحدة لا تُعرض لأحد | سليم |
 >
 > لا يوجد استخدام آخر لـ `sudo` في كود الـ Modules الاثنين. وتعمل الـ Crons بمستخدم الـ Superuser المحدد في `user_id`، وهو قرار في تعريف الـ Cron وليس `sudo` في الكود، ويُوثق في الملف نفسه.
 

@@ -15,7 +15,7 @@ status: complete
 - [[#Domain|Domain]]
 - [[#Operators|Operators]]
 - [[#Logical Operators|Logical Operators]]
-- [[#المسارات عبر العلاقات|المسارات عبر العلاقات]]
+- [[#الـ Paths عبر العلاقات|الـ Paths عبر العلاقات]]
 - [[#Relative Dates|Relative Dates]]
 - [[#Domain API|Domain API]]
 - [[#أين تُستخدم الـ Domains|أين تُستخدم الـ Domains]]
@@ -29,7 +29,7 @@ status: complete
 
 ## Introduction
 
-ظهرت الـ Domains في الفصول السابقة في أكثر من موضع: في `search`، وفي الـ Filters، وفي الـ Action. وهي اللغة التي يعبّر بها Odoo عن أي شرط على السجلات، في كل طبقات النظام: في كود Python، وفي ملفات XML، وفي الواجهة، وفي الصلاحيات، وفي الـ API.
+ظهرت الـ Domains في الفصول السابقة في أكثر من موضع: في `search`، وفي الـ Filters، وفي الـ Action. وهي اللغة التي يعبّر بها Odoo عن أي شرط على الـ Records، في كل طبقات النظام: في كود Python، وفي ملفات XML، وفي الواجهة، وفي الـ Permissions، وفي الـ API.
 
 يعرض هذا الفصل صياغة الـ Domains: الشروط وأنواع المقارنة، وطريقة جمع الشروط، والتنقل عبر العلاقات، والتواريخ النسبية. ثم يعرض الـ `Domain` API الذي يتيحه Odoo 20 لبناء الشروط ودمجها في Python بأمان.
 
@@ -49,19 +49,19 @@ status: complete
 
 ## Domain
 
-الـ **Domain** قائمة من الشروط، وكل شرط Tuple من ثلاثة عناصر:
+الـ **Domain** List من الشروط، وكل شرط Tuple من ثلاثة Elements:
 
 ```python
 [("gender", "=", "female"), ("blood_type", "in", ["o+", "o-"])]
 ```
 
-| العنصر | المحتوى |
+| الـ Element | المحتوى |
 |---|---|
-| الأول | اسم الـ Field، أو مسار عبر العلاقات مثل `patient_id.gender` |
+| الأول | اسم الـ Field، أو Path عبر العلاقات مثل `patient_id.gender` |
 | الثاني | الـ Operator |
 | الثالث | القيمة التي يُقارن بها |
 
-والشروط المتجاورة في القائمة تُجمع افتراضيًا بـ AND. فالـ Domain السابق يعني: المريضات اللاتي فصيلة دمهن O موجبة أو سالبة. والقائمة الفارغة `[]` تعني كل السجلات.
+والشروط المتجاورة في الـ List تُجمع افتراضيًا بـ AND. فالـ Domain السابق يعني: المريضات اللاتي فصيلة دمهن O موجبة أو سالبة. والـ List الفارغة `[]` تعني كل الـ Records.
 
 ---
 
@@ -73,7 +73,7 @@ status: complete
 |---|---|
 | `=` و`!=` | يساوي، لا يساوي |
 | `>` و`>=` و`<` و`<=` | المقارنات الترتيبية |
-| ‏`in` و`not in` | القيمة ضمن قائمة، أو ليست ضمنها |
+| ‏`in` و`not in` | القيمة ضمن List، أو ليست ضمنها |
 | `=?` | يساوي إذا كانت القيمة محددة، ويُهمَل الشرط إذا كانت القيمة `False` أو `None` |
 
 ### النصوص
@@ -99,11 +99,11 @@ status: complete
 
 | الـ Operator | المعنى |
 |---|---|
-| `=` و`in` مع معرفات | الربط بسجل أو سجلات محددة |
-| `any` / `not any` | يوجد سجل مرتبط يحقق Domain فرعيًا، أو لا يوجد |
-| `child_of` / `parent_of` | السجل أو أحد فروعه، أو أحد أصوله، في الـ Models الهرمية |
+| `=` و`in` مع IDs | الربط بـ Record أو Records محددة |
+| `any` / `not any` | يوجد Record مرتبط يحقق Domain فرعيًا، أو لا يوجد |
+| `child_of` / `parent_of` | الـ Record أو أحد فروعه، أو أحد أصوله، في الـ Models الهرمية |
 
-يقبل `any` Domain كاملًا قيمةً له، فيتيح التعبير عن شروط على السجلات المرتبطة:
+يقبل `any` Domain كاملًا قيمةً له، فيتيح التعبير عن شروط على الـ Records المرتبطة:
 
 ```python
 # Doctors who have at least one confirmed appointment tomorrow
@@ -137,7 +137,7 @@ status: complete
 ["|", "|", A, B, C]
 ```
 
-يعمل كل Operator على العنصرين التاليين له مباشرة، والعنصر قد يكون شرطًا أو تعبيرًا منطقيًا كاملًا. ولقراءة Domain مركب، يُعالج من اليمين: يُستبدل كل Operator والشرطان بعده بنتيجتهما، حتى لا يبقى إلا تعبير واحد.
+يعمل كل Operator على العنصرين التاليين له مباشرة، والـ Element قد يكون شرطًا أو Expression منطقيًا كاملًا. ولقراءة Domain مركب، يُعالج من اليمين: يُستبدل كل Operator والشرطان بعده بنتيجتهما، حتى لا يبقى إلا Expression واحد.
 
 **مثال:** `["|", "&", A, B, C]`
 
@@ -149,9 +149,9 @@ status: complete
 
 ---
 
-## المسارات عبر العلاقات
+## الـ Paths عبر العلاقات
 
-يمكن أن يكون العنصر الأول في الشرط مسارًا يتبع الـ Relational Fields بنقاط:
+يمكن أن يكون الـ Element الأول في الشرط Path يتبع الـ Relational Fields بنقاط:
 
 ```python
 # Appointments of female patients
@@ -161,9 +161,9 @@ status: complete
 [("doctor_id.specialty_ids.name", "=", "Cardiology")]
 ```
 
-يحوّل الـ ORM هذه المسارات إلى استعلامات فرعية أو Joins في SQL. وعندما يمر المسار عبر One2many أو Many2many، يتحقق الشرط إذا حققه **أي** سجل مرتبط، فالشرط الثاني يطابق الموعد إذا كان أحد تخصصات الطبيب Cardiology.
+يحوّل الـ ORM هذه الـ Paths إلى Queries فرعية أو Joins في SQL. وعندما يمر الـ Path عبر One2many أو Many2many، يتحقق الشرط إذا حققه **أي** Record مرتبط، فالشرط الثاني يطابق الموعد إذا كان أحد تخصصات الطبيب Cardiology.
 
-وفي الشروط المتعددة على السجل المرتبط نفسه يختلف المساران التاليان في المعنى:
+وفي الشروط المتعددة على الـ Record المرتبط نفسه يختلف المساران التاليان في المعنى:
 
 ```python
 # (1) Some appointment is confirmed, and some appointment (possibly another) is tomorrow
@@ -173,13 +173,13 @@ status: complete
 [("appointment_ids", "any", [("state", "=", "confirmed"), ("start", ">=", "today +1d")])]
 ```
 
-الأول قد يطابق طبيبًا له موعد مؤكد في الماضي وموعد غير مؤكد غدًا. أما الثاني فيشترط أن يتحقق الشرطان في موعد واحد. ولذلك يُستخدم `any` كلما ارتبطت الشروط بالسجل المرتبط نفسه.
+الأول قد يطابق طبيبًا له موعد مؤكد في الماضي وموعد غير مؤكد غدًا. أما الثاني فيشترط أن يتحقق الشرطان في موعد واحد. ولذلك يُستخدم `any` كلما ارتبطت الشروط بالـ Record المرتبط نفسه.
 
 ---
 
 ## Relative Dates
 
-يقبل Odoo 20 في شروط الـ `Date` والـ `Datetime` قيمًا نسبية نصية، تُحسب عند تنفيذ البحث بحسب المنطقة الزمنية للمستخدم:
+يقبل Odoo 20 في شروط الـ `Date` والـ `Datetime` قيمًا نسبية نصية، تُحسب عند تنفيذ البحث بحسب الـ Timezone للمستخدم:
 
 | القيمة | المعنى |
 |---|---|
@@ -204,7 +204,7 @@ status: complete
 
 ## Domain API
 
-الـ Domain قائمة Python، ويمكن بناؤه بتركيب القوائم. لكن دمج Domain مع آخر بـ OR يدويًا عرضة للخطأ، لأنه يتطلب وضع `"|"` في الموضع الصحيح. ويوفر Odoo 20 الـ Class المسمى `Domain` لبناء الشروط ودمجها:
+الـ Domain Python List، ويمكن بناؤه بتركيب الـ Lists. لكن دمج Domain مع آخر بـ OR يدويًا عرضة للخطأ، لأنه يتطلب وضع `"|"` في الموضع الصحيح. ويوفر Odoo 20 الـ Class المسمى `Domain` لبناء الشروط ودمجها:
 
 ```python
 from odoo.fields import Domain
@@ -221,7 +221,7 @@ Domain.OR([d1, d2, d3])       # OR of a list
 Domain(existing_list_domain)  # Wrap a list domain
 ```
 
-يقبل `search` وبقية الـ Methods الـ `Domain` مباشرة مثل القائمة. ويوفر Odoo أيضًا `Domain.TRUE` و`Domain.FALSE` لشرطين يطابقان كل السجلات أو لا شيء، وهما مفيدان عند بناء شرط بالتدريج:
+يقبل `search` وبقية الـ Methods الـ `Domain` مباشرة مثل الـ List. ويوفر Odoo أيضًا `Domain.TRUE` و`Domain.FALSE` لشرطين يطابقان كل الـ Records أو لا شيء، وهما مفيدان عند بناء شرط بالتدريج:
 
 ```python
 def _get_search_domain(self, doctor=None, states=None):
@@ -246,10 +246,10 @@ def _get_search_domain(self, doctor=None, states=None):
 | الـ Window Action | `<field name="domain">[...]</field>` |
 | الـ Filters في الـ Search View | `<filter domain="[...]"/>` |
 | تقييد الاختيار في Many2one | `fields.Many2one(..., domain="[...]")` |
-| الصلاحيات على مستوى السجل | العمود `domain` في `ir.access.csv` (الفصل 25) |
-| الـ API الخارجي | معامل البحث في الاستدعاءات (الفصل 28) |
+| الـ Permissions على مستوى الـ Record | الـ Column `domain` في `ir.access.csv` (الفصل 25) |
+| الـ API الخارجي | Parameter البحث في الاستدعاءات (الفصل 28) |
 
-في ملفات XML والخصائص النصية يُكتب الـ Domain نصًا يُقيَّم عند الاستخدام، فيمكن أن يشير إلى قيم من السياق، مثل `uid` للمستخدم الحالي، أو إلى Fields في السجل المعروض. فالـ Domain التالي على Many2one يقصر اختيار الطبيب على من يحمل التخصص المحدد في Field آخر بالسجل نفسه (مثال توضيحي يفترض وجود Many2one اسمه `specialty_id` في الموعد، ولا يُضاف إلى المشروع):
+في ملفات XML والـ Attributes النصية يُكتب الـ Domain نصًا يُقيَّم عند الاستخدام، فيمكن أن يشير إلى قيم من السياق، مثل `uid` للمستخدم الحالي، أو إلى Fields في الـ Record المعروض. فالـ Domain التالي على Many2one يقصر اختيار الطبيب على من يحمل التخصص المحدد في Field آخر بالـ Record نفسه (مثال توضيحي يفترض وجود Many2one اسمه `specialty_id` في الموعد، ولا يُضاف إلى المشروع):
 
 ```python
 doctor_id = fields.Many2one(
@@ -264,7 +264,7 @@ doctor_id = fields.Many2one(
 
 ### ‏Filters المواعيد
 
-يُستبدل محتوى العنصر `<search>` في الـ Search View الذي بناه الفصل 12 (السجل `hospital_appointment_view_search`) بما يلي:
+يُستبدل محتوى الـ Element `<search>` في الـ Search View الذي بناه الفصل 12 (الـ Record `hospital_appointment_view_search`) بما يلي:
 
 **‏`custom-addons/hospital/views/hospital_appointment_views.xml`** (تعديل الـ Search View)
 
@@ -290,7 +290,7 @@ doctor_id = fields.Many2one(
 </search>
 ```
 
-يُكتب الحرف `<` في XML بالصيغة `&lt;`، لأن `<` يبدأ عنصرًا في XML. والـ Filter المسمى My Appointments يستخدم `uid` ليعرض لكل طبيب مواعيده عبر حساب الدخول المرتبط به.
+يُكتب الحرف `<` في XML بالصيغة `&lt;`، لأن `<` يبدأ Element في XML. والـ Filter المسمى My Appointments يستخدم `uid` ليعرض لكل طبيب مواعيده عبر حساب الدخول المرتبط به.
 
 وفي الـ Action المسمى `hospital_appointment_action` في الملف نفسه، يُضاف السطر التالي ليُفعَّل Filter اليوم افتراضيًا عند فتح القائمة:
 
@@ -331,10 +331,10 @@ hospital.appointment(9, 11)
 
 ## Summary
 
-- الـ Domain قائمة شروط، وكل شرط Tuple من Field وOperator وقيمة، والشروط المتجاورة تُجمع بـ AND.
-- ‏`ilike` للبحث النصي، و`in` للقوائم، و`False` للقيم الفارغة، و`any` للشروط على السجلات المرتبطة.
+- الـ Domain List شروط، وكل شرط Tuple من Field وOperator وقيمة، والشروط المتجاورة تُجمع بـ AND.
+- ‏`ilike` للبحث النصي، و`in` للـ Lists، و`False` للقيم الفارغة، و`any` للشروط على الـ Records المرتبطة.
 - الـ Operators المنطقية `"&"` و`"|"` و`"!"` تُكتب قبل الشروط بصيغة Prefix Notation.
-- الشروط عبر One2many وMany2many تتحقق إذا حققها أي سجل، و`any` يضمن أن الشروط تخص السجل نفسه.
+- الشروط عبر One2many وMany2many تتحقق إذا حققها أي Record، و`any` يضمن أن الشروط تخص الـ Record نفسه.
 - التواريخ النسبية مثل `"today +1d"` تُحسب عند البحث بتوقيت المستخدم.
 - الـ `Domain` API في Odoo 20 يبني الشروط ويدمجها بـ `&` و`|` و`~`.
 
@@ -344,12 +344,12 @@ hospital.appointment(9, 11)
 
 | المصطلح | التعريف |
 |---|---|
-| Domain | قائمة شروط تحدد مجموعة من السجلات |
+| Domain | List شروط تحدد مجموعة من الـ Records |
 | Condition | شرط واحد بصيغة `(field, operator, value)` |
 | Operator | نوع المقارنة في الشرط، مثل `=` و`ilike` و`in` |
 | Prefix Notation | كتابة الـ Operator المنطقي قبل الشروط التي يعمل عليها |
-| Field Path | مسار يتبع الـ Relational Fields بنقاط في الشرط |
-| `any` | ‏Operator يتحقق من وجود سجل مرتبط يحقق Domain فرعيًا |
+| Field Path | Path يتبع الـ Relational Fields بنقاط في الشرط |
+| `any` | ‏Operator يتحقق من وجود Record مرتبط يحقق Domain فرعيًا |
 | Relative Date | قيمة تاريخ نصية تُحسب عند التنفيذ، مثل `"today +1d"` |
 | `Domain` API | الـ Class الذي يبني الـ Domains ويدمجها في Python |
 
@@ -386,9 +386,9 @@ hospital.appointment(9, 11)
 **4.** في Filter داخل XML، لماذا يُفضَّل الشرط `("start", ">=", "today")` على كتابة تاريخ بداية اليوم قيمةً ثابتة محسوبة مسبقًا؟
 
 > [!success]- الإجابة
-> لأن القيمة النسبية تُحسب عند كل بحث، وبحسب المنطقة الزمنية للمستخدم. أما القيمة المحسوبة مسبقًا فتكون ثابتة، وتُحسب عادة بتوقيت UTC، فتعطي حدود يوم خاطئة للمستخدمين في المناطق الزمنية الأخرى.
+> لأن القيمة النسبية تُحسب عند كل بحث، وبحسب الـ Timezone للمستخدم. أما القيمة المحسوبة مسبقًا فتكون ثابتة، وتُحسب عادة بتوقيت UTC، فتعطي حدود يوم خاطئة للمستخدمين في المناطق الزمنية الأخرى.
 
-**5.** يبني مطور Domain من شرطين محفوظين في متغيرين `a` و`b`، ويريد السجلات التي تحقق أحدهما. ما الخطأ في `a + b`؟ وما البديل؟
+**5.** يبني مطور Domain من شرطين محفوظين في Variables اثنين `a` و`b`، ويريد الـ Records التي تحقق أحدهما. ما الخطأ في `a + b`؟ وما البديل؟
 
 > [!success]- الإجابة
 > جمع القائمتين يضع شروطهما متجاورة، فتُجمع بـ AND لا OR. البديل `Domain(a) | Domain(b)`، أو `Domain.OR([a, b])`.

@@ -17,7 +17,7 @@ status: complete
 - [[#Request|Request]]
 - [[#Responses|Responses]]
 - [[#Portal|Portal]]
-- ‏[[#‏Portal Users وصلاحياتهم|Portal Users وصلاحياتهم]]
+- ‏[[#‏Portal Users والـ Permissions الخاصة بهم|Portal Users والـ Permissions الخاصة بهم]]
 - [[#أمن الـ Controllers|أمن الـ Controllers]]
 - [[#الـ Module المسمى hospital_portal|الـ Module المسمى hospital_portal]]
 - [[#Summary|Summary]]
@@ -29,9 +29,9 @@ status: complete
 
 ## Introduction
 
-كل ما بُني حتى الآن يستخدمه موظفو المستشفى عبر الواجهة الخلفية. لكن Project 1 حدد Requirement لمستخدمين من خارج المؤسسة: أن يرى المرضى مواعيدهم ويحجزوا مواعيد جديدة من موقع المستشفى.
+كل ما بُني حتى الآن يستخدمه موظفو المستشفى عبر الـ Backend. لكن Project 1 حدد Requirement لمستخدمين من خارج المؤسسة: أن يرى المرضى مواعيدهم ويحجزوا مواعيد جديدة من موقع المستشفى.
 
-يعرض هذا الفصل طبقة الـ HTTP في Odoo: الـ **Controllers** التي تستقبل طلبات المتصفح على عناوين محددة وتُرجع صفحات أو بيانات. ثم يعرض الـ **Portal**، وهو الواجهة التي يوفرها Odoo للعملاء والمستخدمين الخارجيين، ويبني عليه بوابة المرضى. ويحتاج هذا الفصل إلى أساسيات HTTP وHTML، وهما من المتطلبات المرحلية في الفصل 00.
+يعرض هذا الفصل طبقة الـ HTTP في Odoo: الـ **Controllers** التي تستقبل Requests المتصفح على عناوين محددة وتُرجع صفحات أو بيانات. ثم يعرض الـ **Portal**، وهو الواجهة التي يوفرها Odoo للعملاء والمستخدمين الخارجيين، ويبني عليه بوابة المرضى. ويحتاج هذا الفصل إلى أساسيات HTTP وHTML، وهما من المتطلبات المرحلية في الفصل 00.
 
 ---
 
@@ -39,10 +39,10 @@ status: complete
 
 بعد دراسة هذا الفصل يكون الطالب قادرًا على أن:
 
-1. يكتب Controller بـ Routes تستقبل طلبات `GET` و`POST` وتُرجع صفحات أو JSON.
+1. يكتب Controller بـ Routes تستقبل Requests `GET` و`POST` وتُرجع صفحات أو JSON.
 2. يختار طريقة الـ Authentication المناسبة لكل Route.
-3. يضيف صفحات إلى الـ Portal، ويعرض فيها سجلات المستخدم وحده.
-4. يمنح Portal Users صلاحيات مقيدة بسجلاتهم.
+3. يضيف صفحات إلى الـ Portal، ويعرض فيها Records المستخدم وحده.
+4. يمنح Portal Users Permissions مقيدة بالـ Records الخاصة بهم.
 5. يراجع Controller لاكتشاف الثغرات الشائعة في معالجة مدخلات المستخدم.
 
 ---
@@ -71,22 +71,22 @@ class HospitalController(http.Controller):
 
 ## Routes
 
-| المعامل | القيم | الوظيفة |
+| الـ Parameter | القيم | الوظيفة |
 |---|---|---|
-| المعامل الأول | نص أو قائمة نصوص | عنوان أو عناوين الـ Route، ويقبل متغيرات مثل `/my/appointments/<int:appointment_id>` |
-| `type` | ‏`http` أو `jsonrpc` | ‏`http` لصفحات ونماذج HTML، و`jsonrpc` لطلبات JSON-RPC من JavaScript |
+| الـ Parameter الأول | نص أو List نصوص | عنوان أو عناوين الـ Route، ويقبل Variables مثل `/my/appointments/<int:appointment_id>` |
+| `type` | ‏`http` أو `jsonrpc` | ‏`http` لصفحات وHTML Forms، و`jsonrpc` لـ Requests JSON-RPC من JavaScript |
 | `auth` | ‏`user` أو `public` أو `bearer` أو `none` | من يستطيع الوصول وبأي هوية |
-| `methods` | قائمة مثل `["GET", "POST"]` | طرق HTTP المقبولة، والافتراضي كلها |
-| `csrf` | ‏`True` أو `False` | التحقق من CSRF Token، ومفعّل افتراضيًا لطلبات `http` |
-| `website` | ‏`True` أو `False` | تشغيل الطلب في سياق الموقع، ويحتاجه عرض قوالب الـ Portal |
+| `methods` | ‏List مثل `["GET", "POST"]` | طرق HTTP المقبولة، والافتراضي كلها |
+| `csrf` | ‏`True` أو `False` | التحقق من CSRF Token، ومفعّل افتراضيًا لـ Requests `http` |
+| `website` | ‏`True` أو `False` | تشغيل الـ Request في سياق الموقع، ويحتاجه عرض Templates الـ Portal |
 
 ### `auth`
 
 | القيمة | المعنى |
 |---|---|
-| `user` | يجب أن يكون المستخدم مسجل الدخول، ويُنفذ الطلب بصلاحياته، ويُحوَّل غير المسجل إلى صفحة الدخول |
-| `public` | يُنفذ الطلب بصلاحيات المستخدم المسجل إن وُجد، وإلا بصلاحيات المستخدم العام `Public User` |
-| `bearer` | يُعرف المستخدم من API Key في الترويسة `Authorization`، ويُستخدم للتكامل مع أنظمة خارجية (الفصل 28) |
+| `user` | يجب أن يكون المستخدم مسجل الدخول، ويُنفذ الـ Request بالـ Permissions الخاصة به، ويُحوَّل غير المسجل إلى صفحة الدخول |
+| `public` | يُنفذ الـ Request بـ Permissions المستخدم المسجل إن وُجد، وإلا بـ Permissions المستخدم العام `Public User` |
+| `bearer` | يُعرف المستخدم من API Key في الـ Header `Authorization`، ويُستخدم للتكامل مع أنظمة خارجية (الفصل 28) |
 | `none` | لا مستخدم ولا Database، ويُستخدم داخل الـ Framework نفسه |
 
 > [!NOTE]
@@ -96,20 +96,20 @@ class HospitalController(http.Controller):
 
 ## Request
 
-يتيح الكائن `request` من `odoo.http` بيانات الطلب الحالي داخل الـ Controller:
+يتيح الـ Object `request` من `odoo.http` بيانات الـ Request الحالي داخل الـ Controller:
 
-| الخاصية | المحتوى |
+| الـ Attribute | المحتوى |
 |---|---|
 | `request.env` | الـ Environment الخاص بالمستخدم الحالي، ويُستخدم كما يُستخدم `self.env` في الـ Models |
-| `request.params` | معاملات الطلب من الـ URL والنموذج |
-| `request.httprequest` | الطلب الأصلي، بترويساته وطريقته |
-| `request.session` | الجلسة |
-| `request.csrf_token()` | توليد CSRF Token للنماذج |
+| `request.params` | Parameters الـ Request من الـ URL والـ Form |
+| `request.httprequest` | الـ Request الأصلي، بترويساته وطريقته |
+| `request.session` | الـ Session |
+| `request.csrf_token()` | توليد CSRF Token للـ Forms |
 
-وتُمرَّر معاملات الطلب أيضًا إلى الـ Method معاملات مسماة، فالنموذج الذي يرسل `doctor_id` يصل في معامل بالاسم نفسه، مثل `doctor_id=None`، أو ضمن `**kw` إن لم يُعرَّف له معامل.
+وتُمرَّر Parameters الـ Request أيضًا إلى الـ Method Parameters مسماة، فالـ Form الذي يرسل `doctor_id` يصل في Parameter بالاسم نفسه، مثل `doctor_id=None`، أو ضمن `**kw` إن لم يُعرَّف له Parameter.
 
 > [!IMPORTANT]
-> الكائن `request` متاح في الـ Controllers فقط. وقد أُزيل الاعتماد عليه من كود الـ Models في الإصدار `saas-19.4`، فلا يُستورد في `models/`، وتُمرر البيانات التي يحتاجها الـ Model من الـ Controller معاملات صريحة.
+> الـ Object `request` متاح في الـ Controllers فقط. وقد أُزيل الاعتماد عليه من كود الـ Models في الإصدار `saas-19.4`، فلا يُستورد في `models/`، وتُمرر البيانات التي يحتاجها الـ Model من الـ Controller Parameters صريحة.
 
 ---
 
@@ -118,32 +118,32 @@ class HospitalController(http.Controller):
 | ما تُرجعه الـ Method | النتيجة |
 |---|---|
 | نص | صفحة HTML بالنص |
-| `request.render("module.template", values)` | صفحة من قالب QWeb |
+| `request.render("module.template", values)` | صفحة من QWeb Template |
 | `request.redirect("/path")` | إعادة توجيه |
-| ‏`dict` أو `list` في Route من نوع `jsonrpc` | استجابة JSON |
+| ‏`dict` أو `list` في Route من نوع `jsonrpc` | Response JSON |
 | `request.not_found()` | صفحة 404 |
 
-وتُكتب قوالب صفحات الـ Portal بـ QWeb الذي عرضه الفصل 21، وتستخدم Classes من Bootstrap.
+وتُكتب Templates صفحات الـ Portal بـ QWeb الذي عرضه الفصل 21، وتستخدم Classes من Bootstrap.
 
 ---
 
 ## Portal
 
-الـ **Portal** واجهة يوفرها الـ Module المسمى `portal` للمستخدمين الخارجيين: العملاء والموردين والمرضى. يصلون إليها على `/my` بحسابات من نوع Portal، فيرون سجلاتهم الخاصة: فواتيرهم، وطلباتهم، ومواعيدهم، دون الوصول إلى الواجهة الخلفية.
+الـ **Portal** واجهة يوفرها الـ Module المسمى `portal` للمستخدمين الخارجيين: العملاء والموردين والمرضى. يصلون إليها على `/my` بحسابات من نوع Portal، فيرون الـ Records الخاصة بهم: فواتيرهم، وطلباتهم، ومواعيدهم، دون الوصول إلى الـ Backend.
 
-ويوفر الـ Module المسمى `portal` مكونات تبني عليها الـ Modules الأخرى صفحاتها:
+ويوفر الـ Module المسمى `portal` Components تبني عليها الـ Modules الأخرى صفحاتها:
 
-| المكون | الوظيفة |
+| الـ Component | الوظيفة |
 |---|---|
 | `CustomerPortal` | ‏Controller الـ Portal، ويُوسَّع بالـ Inheritance لإضافة صفحات وعدادات |
-| `portal.portal_layout` | القالب العام لصفحات الـ Portal |
+| `portal.portal_layout` | الـ Template العام لصفحات الـ Portal |
 | `portal.portal_searchbar` | شريط العنوان والبحث في صفحات القوائم |
-| `portal.portal_table` | جدول بتنسيق الـ Portal |
-| `portal.entry` | بطاقات الصفحة الرئيسية `/my`، وتُعرَّف سجلاتٍ في ملفات البيانات |
+| `portal.portal_table` | Table بتنسيق الـ Portal |
+| `portal.entry` | بطاقات الصفحة الرئيسية `/my`، وتُعرَّف Records في ملفات البيانات |
 
 ### بطاقة الصفحة الرئيسية
 
-تُضاف بطاقة إلى `/my` في Odoo 20 بسجل من الـ Model المسمى `portal.entry`:
+تُضاف بطاقة إلى `/my` في Odoo 20 بـ Record من الـ Model المسمى `portal.entry`:
 
 ```xml
 <record id="portal_entry_appointments" model="portal.entry">
@@ -169,37 +169,37 @@ class HospitalPortal(CustomerPortal):
         return super()._prepare_portal_counter_values(counter)
 ```
 
-تُرجع الـ Method الـ Model، والـ Domain، ومستوى الصلاحية المطلوب. ويستدعي الـ Portal العداد بصلاحيات المستخدم، فلا يُحتسب إلا ما يستطيع قراءته.
+تُرجع الـ Method الـ Model، والـ Domain، ومستوى الـ Permission المطلوب. ويستدعي الـ Portal العداد بـ Permissions المستخدم، فلا يُحتسب إلا ما يستطيع قراءته.
 
 > [!NOTE]
-> كانت بطاقات الصفحة الرئيسية في الإصدارات السابقة تُضاف بتوسيع القالب `portal.portal_my_home` بـ XPath. وأصبحت في Odoo 20 سجلات `portal.entry`، فيستطيع المستخدم إخفاءها أو ترتيبها من الواجهة.
+> كانت بطاقات الصفحة الرئيسية في الإصدارات السابقة تُضاف بتوسيع الـ Template `portal.portal_my_home` بـ XPath. وأصبحت في Odoo 20 Records `portal.entry`، فيستطيع المستخدم إخفاءها أو ترتيبها من الواجهة.
 
 ---
 
-## ‏Portal Users وصلاحياتهم
+## ‏Portal Users والـ Permissions الخاصة بهم
 
 الـ **Portal User** مستخدم في الـ Group المسمى `base.group_portal`، المتنافي مع `base.group_user` كما ذكر الفصل 10. ويُمنح الحساب من الـ Contact، بالإجراء **Grant portal access** في قائمة Actions، فيُرسل إليه بريد دعوة لتعيين كلمة المرور.
 
-ويرتبط الـ Portal User بـ Contact، هو `user.partner_id`. ولأن كل مريض مرتبط بـ Contact منذ الفصل 18، يُعرف المريض المقابل للمستخدم بالـ Contact نفسه. وتُبنى صلاحياته على ذلك:
+ويرتبط الـ Portal User بـ Contact، هو `user.partner_id`. ولأن كل مريض مرتبط بـ Contact منذ الفصل 18، يُعرف المريض المقابل للمستخدم بالـ Contact نفسه. وتُبنى الـ Permissions الخاصة به على ذلك:
 
 ```csv
 access_hospital_appointment_portal,hospital.appointment portal,hospital.appointment,base.group_portal,r,"[('patient_id.partner_id', '=', user.partner_id.id)]"
 access_hospital_patient_portal,hospital.patient portal,hospital.patient,base.group_portal,r,"[('partner_id', '=', user.partner_id.id)]"
 ```
 
-يقرأ الـ Portal User مواعيده وملفه فقط، ولا يملك صلاحية إنشاء أو تعديل أي سجل. وإنشاء الحجز من البوابة يتم في الـ Controller، كما يأتي.
+يقرأ الـ Portal User مواعيده وملفه فقط، ولا يملك Permission إنشاء أو تعديل أي Record. وإنشاء الحجز من البوابة يتم في الـ Controller، كما يأتي.
 
 ---
 
 ## أمن الـ Controllers
 
-الـ Controller هو الحد الفاصل بين النظام والإنترنت، وكل ما يصله من المتصفح مدخلات يتحكم فيها المستخدم بالكامل: المعاملات، ومعرفات السجلات في الـ URL، وحتى الـ Fields المخفية في النماذج. ويترتب على ذلك قواعد:
+الـ Controller هو الحد الفاصل بين النظام والإنترنت، وكل ما يصله من المتصفح مدخلات يتحكم فيها المستخدم بالكامل: الـ Parameters، وIDs الـ Records في الـ URL، وحتى الـ Fields المخفية في الـ Forms. ويترتب على ذلك قواعد:
 
-- **لا يُوثق بأي معرف يرسله المستخدم.** الـ URL `/my/appointments/42` قد يُعدَّل إلى `/my/appointments/43`. ولذلك يُقرأ السجل بـ `request.env` دون `sudo`، فتطبق الصلاحيات، ويُعالج الرفض.
-- **لا تُؤخذ الهوية من المدخلات.** المريض الذي يُحجز له يُحدَّد من `request.env.user.partner_id`، لا من Field في النموذج يمكن تغييره.
-- **‏`sudo` بعد التحقق فقط.** إذا احتاج الـ Controller إلى `sudo` لإنشاء سجل لا يملك المستخدم صلاحية إنشائه، يُتحقق قبله من كل مدخل، ويُحصر في العملية نفسها، كما شرح الفصل 15.
-- **‏CSRF Token في كل نموذج `POST`.** يحمي من مواقع خارجية تُرسل طلبات باسم مستخدم مسجل الدخول. ويُفعَّل التحقق افتراضيًا في Routes من نوع `http`.
-- **التحويل بالمعاملات لا بالنصوص.** تُحوَّل المعاملات إلى أنواعها، كـ `int()` للمعرفات، وتُعالج أخطاء التحويل.
+- **لا يُوثق بأي ID يرسله المستخدم.** الـ URL `/my/appointments/42` قد يُعدَّل إلى `/my/appointments/43`. ولذلك يُقرأ الـ Record بـ `request.env` دون `sudo`، فتطبق الـ Permissions، ويُعالج الرفض.
+- **لا تُؤخذ الهوية من المدخلات.** المريض الذي يُحجز له يُحدَّد من `request.env.user.partner_id`، لا من Field في الـ Form يمكن تغييره.
+- **‏`sudo` بعد التحقق فقط.** إذا احتاج الـ Controller إلى `sudo` لإنشاء Record لا يملك المستخدم Permission إنشائه، يُتحقق قبله من كل مدخل، ويُحصر في العملية نفسها، كما شرح الفصل 15.
+- **‏CSRF Token في كل Form `POST`.** يحمي من مواقع خارجية تُرسل Requests باسم مستخدم مسجل الدخول. ويُفعَّل التحقق افتراضيًا في Routes من نوع `http`.
+- **التحويل بالـ Parameters لا بالنصوص.** تُحوَّل الـ Parameters إلى أنواعها، كـ `int()` للـ IDs، وتُعالج أخطاء التحويل.
 
 ---
 
@@ -328,17 +328,17 @@ class HospitalPortal(CustomerPortal):
 
 قرارات التصميم في الـ Controller:
 
-- **الهوية من الجلسة:** يُحدد المريض بالبحث عن `request.env.user.partner_id` بصلاحيات المستخدم، فلا يستطيع حجز موعد لمريض آخر بأي تعديل في النموذج.
-- **قائمة الأطباء بـ `sudo` محصورة:** لا يملك الـ Portal User صلاحية قراءة الأطباء، فيُقرأون بـ `sudo`، ولا يُمرر إلى القالب إلا الاسم والمعرف، تطبيقًا لقواعد الفصل 15. ولأن `sudo` يتجاوز أيضًا Restriction الشركات التي بناها الفصل 25، يُضاف شرط الشركة إلى البحث صراحةً، ويُتحقق منه مرة أخرى عند الحجز.
-- **التحقق قبل `sudo` في الإنشاء:** يُحول المعرف والتاريخ إلى نوعيهما ويُتحقق من وجود الطبيب ومن أن الموعد في المستقبل، ثم يُنشأ الموعد بـ `sudo` لأن الـ Portal User لا يملك صلاحية الإنشاء.
-- **قيد التعارض يعمل:** الإنشاء بـ `sudo` يتجاوز الصلاحيات لا القيود، فيرفض قيد الفصل 17 الحجز في وقت محجوز، ويُحوَّل المستخدم برسالة.
+- **الهوية من الـ Session:** يُحدد المريض بالبحث عن `request.env.user.partner_id` بـ Permissions المستخدم، فلا يستطيع حجز موعد لمريض آخر بأي تعديل في الـ Form.
+- **قائمة الأطباء بـ `sudo` محصورة:** لا يملك الـ Portal User Permission قراءة الأطباء، فيُقرأون بـ `sudo`، ولا يُمرر إلى الـ Template إلا الاسم والـ ID، تطبيقًا لقواعد الفصل 15. ولأن `sudo` يتجاوز أيضًا Restriction الشركات التي بناها الفصل 25، يُضاف شرط الشركة إلى البحث صراحةً، ويُتحقق منه مرة أخرى عند الحجز.
+- **التحقق قبل `sudo` في الإنشاء:** يُحول الـ ID والتاريخ إلى نوعيهما ويُتحقق من وجود الطبيب ومن أن الموعد في المستقبل، ثم يُنشأ الموعد بـ `sudo` لأن الـ Portal User لا يملك Permission الإنشاء.
+- **Constraint التعارض يعمل:** الإنشاء بـ `sudo` يتجاوز الـ Permissions لا الـ Constraints، فيرفض Constraint الفصل 17 الحجز في وقت محجوز، ويُحوَّل المستخدم برسالة.
 - **الموعد مسودة:** يُنشأ بالحالة الافتراضية، ويؤكده موظف الاستقبال، فيصل المريض بريد التأكيد الذي بناه الفصل 23.
-- **قراءة التفاصيل بصلاحيات المستخدم:** تُقرأ صفحة الموعد دون `sudo`، فإذا عدّل المستخدم المعرف في الـ URL إلى موعد ليس له، يرفض الـ ORM ويُحوَّل.
+- **قراءة التفاصيل بـ Permissions المستخدم:** تُقرأ صفحة الموعد دون `sudo`، فإذا عدّل المستخدم الـ ID في الـ URL إلى موعد ليس له، يرفض الـ ORM ويُحوَّل.
 
 > [!NOTE]
-> يُفسَّر الوقت المدخل في النموذج هنا بتوقيت UTC تبسيطًا. أما في نظام فعلي فيُحوَّل من المنطقة الزمنية للمريض إلى UTC قبل الإنشاء، كما شرح الفصل 15.
+> يُفسَّر الوقت المدخل في الـ Form هنا بتوقيت UTC تبسيطًا. أما في نظام فعلي فيُحوَّل من الـ Timezone للمريض إلى UTC قبل الإنشاء، كما شرح الفصل 15.
 
-### القوالب
+### الـ Templates
 
 **`custom-addons/hospital_portal/views/hospital_portal_templates.xml`**
 
@@ -412,7 +412,7 @@ class HospitalPortal(CustomerPortal):
 
 وتكتمل الـ Module بملفين ذكرهما الـ Manifest:
 
-- **‏`custom-addons/hospital_portal/data/portal_entry_data.xml`:** سجل `portal.entry` المعروض في قسم Portal، داخل وسم `<odoo noupdate="1">`، فلا تُلغى تعديلات المستخدم على البطاقة عند تحديث الـ Module.
+- **‏`custom-addons/hospital_portal/data/portal_entry_data.xml`:** Record `portal.entry` المعروض في قسم Portal، داخل Tag `<odoo noupdate="1">`، فلا تُلغى تعديلات المستخدم على البطاقة عند تحديث الـ Module.
 - **‏`custom-addons/hospital_portal/security/ir.access.csv`:** السطران المعروضان في قسم Portal Users، يسبقهما سطر العناوين `id,name,model_id,group_id/id,operation,domain`.
 
 ثم تُثبَّت الـ Module بالأمر `-i hospital_portal` كما في الفصل 07، ويُنشأ مريض مرتبط بـ Contact يُمنح Portal Access لتجربة الصفحات.
@@ -423,18 +423,18 @@ class HospitalPortal(CustomerPortal):
 
 ![Portal Booking Form](../assets/screenshots/27-http-controllers-and-portal-2.png)
 
-*الشكل 27.2: نموذج حجز موعد من البوابة.*
+*الشكل 27.2: ‏Form حجز موعد من البوابة.*
 
 ---
 
 ## Summary
 
 - الـ Controller يربط عناوين URL بـ Methods بالـ Decorator المسمى `route`، ويُحمَّل عند تشغيل الـ Server.
-- ‏`type` يحدد طبيعة الطلب: `http` للصفحات و`jsonrpc` لطلبات JSON-RPC، و`auth` يحدد الهوية: `user` أو `public` أو `bearer`.
+- ‏`type` يحدد طبيعة الـ Request: `http` للصفحات و`jsonrpc` لـ Requests JSON-RPC، و`auth` يحدد الهوية: `user` أو `public` أو `bearer`.
 - ‏`request.env` هو Environment المستخدم الحالي، و`request` لا يُستخدم في كود الـ Models منذ `saas-19.4`.
-- الـ Portal واجهة المستخدمين الخارجيين على `/my`، وتُضاف بطاقاتها في Odoo 20 بسجلات `portal.entry`.
-- يرتبط الـ Portal User بـ Contact، وتُبنى صلاحياته بـ Domains على `user.partner_id`.
-- كل مدخلات الـ Controller غير موثوقة: تُطبق الصلاحيات على المعرفات، وتُؤخذ الهوية من الجلسة، ويُتحقق قبل `sudo`، ويُستخدم CSRF Token.
+- الـ Portal واجهة المستخدمين الخارجيين على `/my`، وتُضاف بطاقاتها في Odoo 20 بـ Records `portal.entry`.
+- يرتبط الـ Portal User بـ Contact، وتُبنى الـ Permissions الخاصة به بـ Domains على `user.partner_id`.
+- كل مدخلات الـ Controller غير موثوقة: تُطبق الـ Permissions على الـ IDs، وتُؤخذ الهوية من الـ Session، ويُتحقق قبل `sudo`، ويُستخدم CSRF Token.
 
 ---
 
@@ -442,16 +442,16 @@ class HospitalPortal(CustomerPortal):
 
 | المصطلح | التعريف |
 |---|---|
-| Controller | ‏Class يستقبل طلبات HTTP على Routes محددة |
+| Controller | ‏Class يستقبل Requests HTTP على Routes محددة |
 | Route | عنوان URL مرتبط بـ Method في Controller |
 | `auth` | طريقة تحديد هوية المستخدم في الـ Route |
-| `request` | كائن الطلب الحالي في الـ Controller |
+| `request` | Object الـ Request الحالي في الـ Controller |
 | Portal | واجهة المستخدمين الخارجيين على `/my` |
 | Portal User | مستخدم في الـ Group المسمى `base.group_portal` |
 | `portal.entry` | بطاقة في الصفحة الرئيسية للـ Portal |
 | Portal Counter | عدد يظهر على بطاقة الـ Portal |
-| CSRF | هجوم يرسل طلبات باسم مستخدم مسجل الدخول من موقع آخر |
-| CSRF Token | قيمة سرية في النموذج تثبت أن الطلب صادر من الموقع نفسه |
+| CSRF | هجوم يرسل Requests باسم مستخدم مسجل الدخول من موقع آخر |
+| CSRF Token | قيمة سرية في الـ Form تثبت أن الـ Request صادر من الموقع نفسه |
 
 ---
 
@@ -460,27 +460,27 @@ class HospitalPortal(CustomerPortal):
 **1.** ما الفرق بين `auth="user"` و`auth="public"` عند فتح الـ Route من متصفح غير مسجل الدخول؟
 
 > [!success]- الإجابة
-> مع `user` يُحوَّل المتصفح إلى صفحة تسجيل الدخول ولا تُنفذ الـ Method. ومع `public` تُنفذ الـ Method بصلاحيات المستخدم العام `Public User`.
+> مع `user` يُحوَّل المتصفح إلى صفحة تسجيل الدخول ولا تُنفذ الـ Method. ومع `public` تُنفذ الـ Method بـ Permissions المستخدم العام `Public User`.
 
-**2.** لماذا لا يحتوي نموذج الحجز Field مخفيًا بمعرف المريض، مع أنه يسهّل على الـ Controller معرفة المريض؟
+**2.** لماذا لا يحتوي Form الحجز Field مخفيًا بـ ID المريض، مع أنه يسهّل على الـ Controller معرفة المريض؟
 
 > [!success]- الإجابة
-> لأن كل ما في النموذج يتحكم فيه المستخدم، فيستطيع تغيير المعرف وحجز موعد باسم مريض آخر. يُحدد المريض من الجلسة عبر `request.env.user.partner_id`.
+> لأن كل ما في الـ Form يتحكم فيه المستخدم، فيستطيع تغيير الـ ID وحجز موعد باسم مريض آخر. يُحدد المريض من الـ Session عبر `request.env.user.partner_id`.
 
 **3.** عدّل مريض الـ URL من `/my/appointments/42` إلى `/my/appointments/43`، وهو موعد مريض آخر. ما الذي يمنعه من رؤيته؟
 
 > [!success]- الإجابة
-> يُقرأ الموعد بـ `request.env` دون `sudo`، فيطبق الـ ORM صلاحيات الـ Portal التي تقصر القراءة على مواعيد المستخدم. فيرفع `check_access` استثناء `AccessError`، ويُحوَّل المستخدم إلى `/my`.
+> يُقرأ الموعد بـ `request.env` دون `sudo`، فيطبق الـ ORM Permissions الـ Portal التي تقصر القراءة على مواعيد المستخدم. فيرفع `check_access` Exception `AccessError`، ويُحوَّل المستخدم إلى `/my`.
 
 **4.** يُنشأ الموعد في الـ Controller بـ `sudo`. لماذا لا يتيح ذلك للمريض حجز موعد في وقت محجوز للطبيب؟
 
 > [!success]- الإجابة
-> لأن `sudo` يتجاوز الصلاحيات، لا القيود. وقيد التعارض في الـ Model يُفحص عند كل إنشاء، فيرفع `ValidationError`، ويعالجه الـ Controller بإعادة المستخدم برسالة.
+> لأن `sudo` يتجاوز الـ Permissions، لا الـ Constraints. وConstraint التعارض في الـ Model يُفحص عند كل إنشاء، فيرفع `ValidationError`، ويعالجه الـ Controller بإعادة المستخدم برسالة.
 
 **5.** ما الثغرة إذا أُضيف إلى الـ Route الخاص بالحجز `csrf=False`؟
 
 > [!success]- الإجابة
-> يستطيع موقع خارجي أن يتضمن نموذجًا يرسل طلبًا إلى `/my/appointments/new`، فإذا زاره مريض مسجل الدخول في المستشفى، يُحجز باسمه موعد دون علمه. الـ CSRF Token يمنع ذلك بإثبات أن الطلب صادر من صفحات الموقع نفسه.
+> يستطيع موقع خارجي أن يتضمن Form يرسل Request إلى `/my/appointments/new`، فإذا زاره مريض مسجل الدخول في المستشفى، يُحجز باسمه موعد دون علمه. الـ CSRF Token يمنع ذلك بإثبات أن الـ Request صادر من صفحات الموقع نفسه.
 
 **6.** نقل مطور مثالًا يستخدم `@http.route(..., type="json")` إلى Odoo 20. هل يعمل؟
 

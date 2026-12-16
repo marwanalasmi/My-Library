@@ -30,9 +30,9 @@ status: complete
 
 ## Introduction
 
-بنى الباب السابق نموذج البيانات وواجهاته. وينتقل هذا الباب إلى منطق العمل، أي الكود الذي يقرأ البيانات ويعدّلها ويفرض قواعدها. وكل هذا الكود يمر عبر الـ ORM.
+بنى الباب السابق الـ Data Model وواجهاته. وينتقل هذا الباب إلى منطق العمل، أي الكود الذي يقرأ البيانات ويعدّلها ويفرض قواعدها. وكل هذا الكود يمر عبر الـ ORM.
 
-يعرض هذا الفصل المفهوم الذي يقوم عليه التعامل مع البيانات في Odoo: الـ **Recordset**. ثم يعرض العمليات الأساسية على البيانات، من الإنشاء والبحث إلى التعديل والحذف والتجميع، والأسلوب الصحيح لكتابة Methods تعمل على عدة سجلات بكفاءة.
+يعرض هذا الفصل المفهوم الذي يقوم عليه التعامل مع البيانات في Odoo: الـ **Recordset**. ثم يعرض العمليات الأساسية على البيانات، من الإنشاء والبحث إلى التعديل والحذف والتجميع، والأسلوب الصحيح لكتابة Methods تعمل على عدة Records بكفاءة.
 
 ---
 
@@ -40,17 +40,17 @@ status: complete
 
 بعد دراسة هذا الفصل يكون الطالب قادرًا على أن:
 
-1. يشرح مفهوم الـ Recordset، ويتنبأ بسلوك الوصول إلى Field على Recordset من سجل واحد أو أكثر.
+1. يشرح مفهوم الـ Recordset، ويتنبأ بسلوك الوصول إلى Field على Recordset من Record واحد أو أكثر.
 2. يستخدم عمليات الـ Recordsets: التكرار والتصفية والترتيب والتجميع والعمليات على المجموعات.
 3. ينفذ عمليات CRUD والبحث والتجميع بالـ ORM.
-4. يكتب Methods في الـ Model تعمل على أي عدد من السجلات.
-5. يتجنب أنماط الكود التي تُضعف الأداء، مثل البحث داخل الحلقات.
+4. يكتب Methods في الـ Model تعمل على أي عدد من الـ Records.
+5. يتجنب أنماط الكود التي تُضعف الأداء، مثل البحث داخل الـ Loops.
 
 ---
 
 ## Recordset
 
-في Odoo، لا يتعامل الكود مع سجل منفرد كما في معظم أطر الـ ORM الأخرى، بل مع **Recordset**: مجموعة مرتبة من السجلات من Model واحد، قد تحتوي سجلًا واحدًا، أو عدة سجلات، أو لا شيء.
+في Odoo، لا يتعامل الكود مع Record منفرد كما في معظم أطر الـ ORM الأخرى، بل مع **Recordset**: مجموعة مرتبة من الـ Records من Model واحد، قد تحتوي Record واحدًا، أو عدة Records، أو لا شيء.
 
 ```python
 >>> patients = env["hospital.patient"].search([])
@@ -67,16 +67,16 @@ hospital.patient()
 False
 ```
 
-يعرض الـ Recordset اسم الـ Model ومعرفات سجلاته. والتعبير `env["hospital.patient"]` نفسه Recordset فارغ من هذا الـ Model، ويُستخدم نقطة انطلاق لاستدعاء Methods لا تتعلق بسجل معين، كالبحث والإنشاء.
+يعرض الـ Recordset اسم الـ Model وIDs الـ Records فيه. والـ Expression `env["hospital.patient"]` نفسه Recordset فارغ من هذا الـ Model، ويُستخدم نقطة انطلاق لاستدعاء Methods لا تتعلق بـ Record معين، كالبحث والإنشاء.
 
-ويُحصل على Recordset من معرفات معروفة بـ `browse`:
+ويُحصل على Recordset من IDs معروفة بـ `browse`:
 
 ```python
 >>> env["hospital.patient"].browse([1, 2])
 hospital.patient(1, 2)
 ```
 
-لا يتحقق `browse` من وجود السجلات في الـ Database. فإذا كان المعرف غير موجود، يظهر الخطأ عند أول محاولة لقراءة Field. ويُستخدم `exists()` لاستبعاد السجلات غير الموجودة.
+لا يتحقق `browse` من وجود الـ Records في الـ Database. فإذا كان الـ ID غير موجود، يظهر الخطأ عند أول محاولة لقراءة Field. ويُستخدم `exists()` لاستبعاد الـ Records غير الموجودة.
 
 ---
 
@@ -84,7 +84,7 @@ hospital.patient(1, 2)
 
 ### Singleton
 
-الوصول إلى Field بالصيغة `record.field_name` مسموح فقط على Recordset يحتوي سجلًا واحدًا، ويسمى **Singleton**:
+الوصول إلى Field بالصيغة `record.field_name` مسموح فقط على Recordset يحتوي Record واحدًا، ويسمى **Singleton**:
 
 ```python
 >>> patient = env["hospital.patient"].browse(1)
@@ -94,14 +94,14 @@ hospital.patient(1, 2)
 ValueError: Expected singleton: hospital.patient(3, 1, 2)
 ```
 
-ولذلك تُكتب معالجة عدة سجلات بحلقة، وكل عنصر في التكرار Recordset من سجل واحد:
+ولذلك تُكتب معالجة عدة Records بـ Loop، وكل Element في التكرار Recordset من Record واحد:
 
 ```python
 for patient in patients:
     print(patient.name)
 ```
 
-وتتحقق الـ Method المسماة `ensure_one()` من أن الـ Recordset Singleton، وترفع الخطأ نفسه إذا لم يكن كذلك. وتُستخدم في بداية الـ Methods التي لا معنى لها إلا لسجل واحد، كالزر الذي يفتح شاشة سجل.
+وتتحقق الـ Method المسماة `ensure_one()` من أن الـ Recordset Singleton، وترفع الخطأ نفسه إذا لم يكن كذلك. وتُستخدم في بداية الـ Methods التي لا معنى لها إلا لـ Record واحد، كالزر الذي يفتح شاشة Record.
 
 ### قيم الـ Fields في Python
 
@@ -113,7 +113,7 @@ for patient in patients:
 | `Boolean` | `bool` | `False` |
 | `Date` | `datetime.date` | `False` |
 | `Datetime` | `datetime.datetime` | `False` |
-| `Many2one` | ‏Recordset من سجل واحد | ‏Recordset فارغ |
+| `Many2one` | ‏Recordset من Record واحد | ‏Recordset فارغ |
 | ‏`One2many` و`Many2many` | Recordset | ‏Recordset فارغ |
 
 استخدام `False` للقيم الفارغة في الأنواع النصية والتواريخ سمة موروثة في Odoo، ويجب مراعاتها في الشروط. فالتحقق الصحيح من وجود قيمة هو `if patient.birth_date:`، لا `if patient.birth_date is not None:`.
@@ -135,7 +135,7 @@ for patient in patients:
 
 ### `mapped`
 
-تُرجع قيم Field من كل السجلات. وإذا كان الـ Field علاقيًا، تُرجع Recordset موحدًا دون تكرار:
+تُرجع قيم Field من كل الـ Records. وإذا كان الـ Field علاقيًا، تُرجع Recordset موحدًا دون تكرار:
 
 ```python
 >>> appointments.mapped("start")
@@ -148,7 +148,7 @@ hospital.patient(1, 3)
 
 ### `filtered`
 
-تُرجع السجلات التي تحقق شرطًا، ويُكتب الشرط Function (مثل `lambda`) تستقبل سجلًا واحدًا، أو اسم Field تُقبل السجلات التي تكون قيمته فيها غير فارغة:
+تُرجع الـ Records التي تحقق شرطًا، ويُكتب الشرط Function (مثل `lambda`) تستقبل Record واحدًا، أو اسم Field تُقبل الـ Records التي تكون قيمته فيها غير فارغة:
 
 ```python
 >>> appointments.filtered(lambda a: a.state == "confirmed")
@@ -168,15 +168,15 @@ hospital.patient(1, 3)
 
 ### العمليات على المجموعات
 
-| التعبير | النتيجة |
+| الـ Expression | النتيجة |
 |---|---|
 | `a \| b` | الاتحاد دون تكرار |
 | `a & b` | التقاطع |
-| `a - b` | سجلات `a` غير الموجودة في `b` |
-| `record in records` | هل السجل ضمن المجموعة |
+| `a - b` | Records `a` غير الموجودة في `b` |
+| `record in records` | هل الـ Record ضمن المجموعة |
 
 > [!NOTE]
-> تعمل كل هذه العمليات في الذاكرة على Recordset محمَّل. فإذا كان الهدف تصفية سجلات من الـ Database، فالبحث بـ Domain أكفأ من تحميل كل السجلات ثم تصفيتها بـ `filtered`.
+> تعمل كل هذه العمليات في الذاكرة على Recordset محمَّل. فإذا كان الهدف تصفية Records من الـ Database، فالبحث بـ Domain أكفأ من تحميل كل الـ Records ثم تصفيتها بـ `filtered`.
 
 ---
 
@@ -184,7 +184,7 @@ hospital.patient(1, 3)
 
 ### `create`
 
-تستقبل `create` قائمة من الـ `dict`، وتُرجع Recordset بالسجلات المنشأة. وتقبل `dict` واحدًا أيضًا للتوافق:
+تستقبل `create` List من الـ `dict`، وتُرجع Recordset بالـ Records المنشأة. وتقبل `dict` واحدًا أيضًا للتوافق:
 
 ```python
 patients = env["hospital.patient"].create([
@@ -193,11 +193,11 @@ patients = env["hospital.patient"].create([
 ])
 ```
 
-إنشاء عدة سجلات في استدعاء واحد أكفأ من استدعاء `create` في حلقة، لأن الـ ORM يجمع العمليات في استعلامات أقل.
+إنشاء عدة Records في استدعاء واحد أكفأ من استدعاء `create` في Loop، لأن الـ ORM يجمع العمليات في Queries أقل.
 
 ### `write`
 
-تُطبَّق `write` على Recordset، وتعيّن القيم نفسها لكل سجلاته:
+تُطبَّق `write` على Recordset، وتعيّن القيم نفسها لكل الـ Records فيه:
 
 ```python
 appointments.write({"state": "cancelled"})
@@ -216,9 +216,9 @@ appointment.unlink()                                   # Delete
 new_patient = patient.copy({"name": "Copy of Fahad"})   # Duplicate with overrides
 ```
 
-تحذف `unlink` سجلات الـ Recordset، وتخضع لسياسات `ondelete` التي عرضها الفصل 12. وتُنشئ `copy` نسخة من السجل، متجاهلة الـ Fields التي تحمل `copy=False`.
+تحذف `unlink` Records الـ Recordset، وتخضع لسياسات `ondelete` التي عرضها الفصل 12. وتُنشئ `copy` نسخة من الـ Record، متجاهلة الـ Fields التي تحمل `copy=False`.
 
-وكل هذه العمليات تخضع للصلاحيات. فإذا استُدعيت `unlink` بحساب موظف استقبال على مريض، يُرفع `AccessError`.
+وكل هذه العمليات تخضع للـ Permissions. فإذا استُدعيت `unlink` بحساب موظف استقبال على مريض، يُرفع `AccessError`.
 
 ---
 
@@ -234,17 +234,17 @@ patients = env["hospital.patient"].search(
 count = env["hospital.patient"].search_count([("gender", "=", "female")])
 ```
 
-| المعامل | الوظيفة |
+| الـ Parameter | الوظيفة |
 |---|---|
-| `domain` | شرط البحث (الفصل 14)، والقائمة الفارغة تعني كل السجلات |
+| `domain` | شرط البحث (الفصل 14)، والـ List الفارغة تعني كل الـ Records |
 | `order` | الترتيب، ويحل محل `_order` الافتراضي |
 | ‏`limit` و`offset` | عدد النتائج والإزاحة، للتقسيم إلى صفحات |
 
-ويستبعد البحث افتراضيًا السجلات المؤرشفة في الـ Models التي تحتوي الـ Field المسمى `active`. ويعرض الفصل 15 طريقة تضمينها.
+ويستبعد البحث افتراضيًا الـ Records المؤرشفة في الـ Models التي تحتوي الـ Field المسمى `active`. ويعرض الفصل 15 طريقة تضمينها.
 
 ### `search_fetch`
 
-تجمع `search_fetch` بين البحث وتحميل Fields محددة في استعلام واحد:
+تجمع `search_fetch` بين البحث وتحميل Fields محددة في Query واحد:
 
 ```python
 appointments = env["hospital.appointment"].search_fetch(
@@ -257,13 +257,13 @@ appointments = env["hospital.appointment"].search_fetch(
 
 ### ‏`read` و`search_read`
 
-تُرجع هاتان الـ Methods قوائم من الـ `dict` بدل Recordsets، وتُستخدمان أساسًا في الاستدعاءات الخارجية عبر الـ API، حيث لا يمكن نقل Recordset. أما داخل كود Python فالـ Recordset هو الأسلوب المعتمد.
+تُرجع هاتان الـ Methods Lists من الـ `dict` بدل Recordsets، وتُستخدمان أساسًا في الاستدعاءات الخارجية عبر الـ API، حيث لا يمكن نقل Recordset. أما داخل كود Python فالـ Recordset هو الأسلوب المعتمد.
 
 ---
 
 ## Aggregation
 
-لحساب إحصاءات مجمعة يُستخدم `_read_group`، فيُنفَّذ التجميع في PostgreSQL بدل تحميل السجلات:
+لحساب إحصاءات مجمعة يُستخدم `_read_group`، فيُنفَّذ التجميع في PostgreSQL بدل تحميل الـ Records:
 
 ```python
 >>> env["hospital.appointment"]._read_group(
@@ -274,23 +274,23 @@ appointments = env["hospital.appointment"].search_fetch(
 [(hospital.doctor(1,), 12, 6.5), (hospital.doctor(2,), 8, 4.0)]
 ```
 
-| المعامل | الصيغة |
+| الـ Parameter | الصيغة |
 |---|---|
 | `groupby` | أسماء Fields، أو `field:granularity` للتواريخ مثل `start:month` |
-| `aggregates` | ‏`field:function` مثل `duration:sum`، و`__count` لعدد السجلات |
+| `aggregates` | ‏`field:function` مثل `duration:sum`، و`__count` لعدد الـ Records |
 
-تُرجع النتيجة قائمة من الـ Tuples، كل Tuple لمجموعة: قيم الـ Fields المذكورة في `groupby` أولًا، ثم قيم الـ Aggregates بترتيب `aggregates`. وقيم الـ Many2one فيها Recordsets.
+تُرجع النتيجة List من الـ Tuples، كل Tuple لمجموعة: قيم الـ Fields المذكورة في `groupby` أولًا، ثم قيم الـ Aggregates بترتيب `aggregates`. وقيم الـ Many2one فيها Recordsets.
 
 > [!NOTE]
-> تغيرت هذه الواجهة بين الإصدارات. فقبل Odoo 17 كانت `read_group` تُرجع قوائم من الـ `dict` بصيغة مختلفة. وفي Odoo 20 أصبحت `read_group` العامة تقبل المعاملات نفسها التي تقبلها `_read_group` وتُرجع Tuples، مع استبدال الـ Recordsets بمعرفات لتناسب الاستدعاءات الخارجية. يستخدم كود Python الداخلي `_read_group`.
+> تغيرت هذه الواجهة بين الإصدارات. فقبل Odoo 17 كانت `read_group` تُرجع Lists من الـ `dict` بصيغة مختلفة. وفي Odoo 20 أصبحت `read_group` العامة تقبل الـ Parameters نفسها التي تقبلها `_read_group` وتُرجع Tuples، مع استبدال الـ Recordsets بـ IDs لتناسب الاستدعاءات الخارجية. يستخدم كود Python الداخلي `_read_group`.
 
 ---
 
 ## ‏Methods في الـ Model
 
-### نمط الحلقة
+### نمط الـ Loop
 
-الـ Method المعرّفة في الـ Model تُستدعى على Recordset، و`self` فيها هو هذا الـ Recordset. ولأنه قد يحتوي أي عدد من السجلات، تُكتب معظم الـ Methods بحلقة:
+الـ Method المعرّفة في الـ Model تُستدعى على Recordset، و`self` فيها هو هذا الـ Recordset. ولأنه قد يحتوي أي عدد من الـ Records، تُكتب معظم الـ Methods بـ Loop:
 
 ```python
 def action_cancel(self):
@@ -298,7 +298,7 @@ def action_cancel(self):
         appointment.state = "cancelled"
 ```
 
-وحين تكون القيمة واحدة لكل السجلات، يكفي `write` على الـ Recordset كله دون حلقة:
+وحين تكون القيمة واحدة لكل الـ Records، يكفي `write` على الـ Recordset كله دون Loop:
 
 ```python
 def action_cancel(self):
@@ -307,7 +307,7 @@ def action_cancel(self):
 
 ### `@api.model`
 
-الـ Method التي لا تتعلق بسجلات معينة، كالبحث أو الإنشاء أو إحصاءات عامة، تُعلَّم بالـ Decorator المسمى `@api.model`. ويكون `self` فيها Recordset فارغًا يُستخدم للوصول إلى الـ Model:
+الـ Method التي لا تتعلق بـ Records معينة، كالبحث أو الإنشاء أو إحصاءات عامة، تُعلَّم بالـ Decorator المسمى `@api.model`. ويكون `self` فيها Recordset فارغًا يُستخدم للوصول إلى الـ Model:
 
 ```python
 from odoo import api, fields
@@ -326,14 +326,14 @@ def get_today_count(self):
 
 ## ‏Prefetching والأداء
 
-عند قراءة Field من سجل في Recordset، لا يقرأ الـ ORM هذا الـ Field للسجل وحده، بل يقرؤه لكل سجلات الـ Recordset الذي جاء منه السجل في استعلام واحد، ويحفظ النتائج في الـ Cache. ويسمى هذا السلوك **Prefetching**. ولذلك فإن الحلقة التالية تُنفّذ عددًا ثابتًا من الاستعلامات مهما كان عدد المواعيد:
+عند قراءة Field من Record في Recordset، لا يقرأ الـ ORM هذا الـ Field للـ Record وحده، بل يقرؤه لكل Records الـ Recordset الذي جاء منه الـ Record في Query واحد، ويحفظ النتائج في الـ Cache. ويسمى هذا السلوك **Prefetching**. ولذلك فإن الـ Loop التالية تُنفّذ عددًا ثابتًا من الـ Queries مهما كان عدد المواعيد:
 
 ```python
 for appointment in appointments:
     print(appointment.patient_id.name)
 ```
 
-لكن هذا الضمان يسقط إذا نُفذ بحث داخل الحلقة، فيصبح عدد الاستعلامات مساويًا لعدد التكرارات، وهي مشكلة تُعرف بـ **N+1 Queries**:
+لكن هذا الضمان يسقط إذا نُفذ بحث داخل الـ Loop، فيصبح عدد الـ Queries مساويًا لعدد التكرارات، وهي مشكلة تُعرف بـ **N+1 Queries**:
 
 ```python
 # N+1: one search per patient
@@ -341,7 +341,7 @@ for patient in patients:
     count = env["hospital.appointment"].search_count([("patient_id", "=", patient.id)])
 ```
 
-والحل جمع البيانات في استعلام واحد خارج الحلقة:
+والحل جمع البيانات في Query واحد خارج الـ Loop:
 
 ```python
 # One aggregated query
@@ -410,20 +410,20 @@ hospital.appointment(4, 7, 5)
 {hospital.patient(1,): 3, hospital.patient(3,): 1}
 ```
 
-تعمل الـ Methods الاثنتان على أي عدد من السجلات، فتستطيع الواجهة استدعاءهما لطبيب واحد أو لكل الأطباء، دون أن يتغير عدد الاستعلامات. ويحدد الـ Datetime في الـ Method الأولى بداية اليوم ونهايته بتوقيت UTC، وهو تبسيط مقصود في هذا الفصل؛ وسيعالج الفصل 15 المنطقة الزمنية للمستخدم.
+تعمل الـ Methods الاثنتان على أي عدد من الـ Records، فتستطيع الواجهة استدعاءهما لطبيب واحد أو لكل الأطباء، دون أن يتغير عدد الـ Queries. ويحدد الـ Datetime في الـ Method الأولى بداية اليوم ونهايته بتوقيت UTC، وهو تبسيط مقصود في هذا الفصل؛ وسيعالج الفصل 15 الـ Timezone للمستخدم.
 
 ---
 
 ## Summary
 
-- كل تعامل مع البيانات في Odoo يتم عبر Recordsets: مجموعات مرتبة من سجلات Model واحد.
-- قراءة Field بالصيغة `record.field` تحتاج Singleton، وتُعالج عدة سجلات بحلقة.
+- كل تعامل مع البيانات في Odoo يتم عبر Recordsets: مجموعات مرتبة من Records Model واحد.
+- قراءة Field بالصيغة `record.field` تحتاج Singleton، وتُعالج عدة Records بـ Loop.
 - القيم الفارغة في معظم الأنواع `False`، والـ Relational Fields تُرجع Recordsets.
 - ‏`mapped` و`filtered` و`sorted` و`grouped` والعمليات على المجموعات تعمل في الذاكرة.
-- ‏`create` تقبل قائمة قيم، و`write` و`unlink` تُطبَّقان على Recordset، وكلها تخضع للصلاحيات.
+- ‏`create` تقبل List قيم، و`write` و`unlink` تُطبَّقان على Recordset، وكلها تخضع للـ Permissions.
 - ‏`search` و`search_count` و`search_fetch` للبحث، و`_read_group` للتجميع داخل الـ Database.
-- الـ Methods تُكتب لتعمل على أي عدد من السجلات، و`@api.model` للـ Methods التي لا تتعلق بسجلات.
-- الـ Prefetching يجعل قراءة الـ Fields في الحلقات كفؤة، والبحث داخل الحلقات يسبب N+1 Queries.
+- الـ Methods تُكتب لتعمل على أي عدد من الـ Records، و`@api.model` للـ Methods التي لا تتعلق بـ Records.
+- الـ Prefetching يجعل قراءة الـ Fields في الـ Loops كفؤة، والبحث داخل الـ Loops يسبب N+1 Queries.
 
 ---
 
@@ -431,27 +431,27 @@ hospital.appointment(4, 7, 5)
 
 | المصطلح | التعريف |
 |---|---|
-| Recordset | مجموعة مرتبة من سجلات Model واحد |
-| Singleton | ‏Recordset يحتوي سجلًا واحدًا |
-| `browse` | الحصول على Recordset من معرفات معروفة |
+| Recordset | مجموعة مرتبة من Records Model واحد |
+| Singleton | ‏Recordset يحتوي Record واحدًا |
+| `browse` | الحصول على Recordset من IDs معروفة |
 | CRUD Methods | ‏`create` و`read` و`write` و`unlink` |
-| `search` | البحث عن سجلات بـ Domain وإرجاعها Recordset |
-| `_read_group` | تجميع السجلات وحساب Aggregates داخل الـ Database |
-| `@api.model` | ‏Decorator لـ Method لا تتعلق بسجلات معينة |
+| `search` | البحث عن Records بـ Domain وإرجاعها Recordset |
+| `_read_group` | تجميع الـ Records وحساب Aggregates داخل الـ Database |
+| `@api.model` | ‏Decorator لـ Method لا تتعلق بـ Records معينة |
 | Private Method | ‏Method يبدأ اسمها بـ `_` ولا يمكن استدعاؤها عبر الـ API |
-| Prefetching | تحميل Field لكل سجلات الـ Recordset في استعلام واحد |
+| Prefetching | تحميل Field لكل Records الـ Recordset في Query واحد |
 | Cache | ذاكرة الـ ORM التي تحفظ قيم الـ Fields المحملة |
-| N+1 Queries | تنفيذ استعلام لكل عنصر في حلقة بدل استعلام واحد للجميع |
+| N+1 Queries | تنفيذ Query لكل Element في Loop بدل Query واحد للجميع |
 
 ---
 
 ## Review Questions
 
-**1.** ما نتيجة كل تعبير مما يلي، إذا كان `patients` يحتوي ثلاثة سجلات؟ (أ) `len(patients)`، (ب) `patients.name`، (ج) `patients[0].name`.
+**1.** ما نتيجة كل Expression مما يلي، إذا كان `patients` يحتوي ثلاثة Records؟ (أ) `len(patients)`، (ب) `patients.name`، (ج) `patients[0].name`.
 
 > [!success]- الإجابة
 > - أ) `3`.
-> - ب) `ValueError: Expected singleton`، لأن الـ Recordset يحتوي أكثر من سجل.
+> - ب) `ValueError: Expected singleton`، لأن الـ Recordset يحتوي أكثر من Record.
 > - ج) اسم المريض الأول، لأن الفهرسة تُرجع Singleton.
 
 **2.** لماذا يُكتب الشرط `if patient.birth_date:` بدل `if patient.birth_date is not None:`؟
@@ -462,9 +462,9 @@ hospital.appointment(4, 7, 5)
 **3.** ما الفرق بين `appointments.mapped("patient_id")` و`[a.patient_id for a in appointments]`؟
 
 > [!success]- الإجابة
-> الأول يُرجع Recordset واحدًا من الـ Model المسمى `hospital.patient` دون تكرار، ويمكن تطبيق عمليات الـ Recordsets عليه مباشرة. والثاني قائمة Python من Recordsets منفصلة، وتتكرر فيها السجلات إذا تكرر المريض.
+> الأول يُرجع Recordset واحدًا من الـ Model المسمى `hospital.patient` دون تكرار، ويمكن تطبيق عمليات الـ Recordsets عليه مباشرة. والثاني Python List من Recordsets منفصلة، وتتكرر فيها الـ Records إذا تكرر المريض.
 
-**4.** اكتب كودًا يلغي كل المواعيد المؤكدة لطبيب معين في Recordset اسمه `doctor`، باستعلام بحث واحد واستدعاء كتابة واحد.
+**4.** اكتب كودًا يلغي كل المواعيد المؤكدة لطبيب معين في Recordset اسمه `doctor`، بـ Query بحث واحد واستدعاء كتابة واحد.
 
 > [!success]- الإجابة
 > ```python
@@ -483,7 +483,7 @@ for doctor in doctors:
 ```
 
 > [!success]- الإجابة
-> يُنفذ بحثًا لكل طبيب، فيصبح عدد الاستعلامات بعدد الأطباء (N+1). والحل تجميع العدد في استعلام واحد:
+> يُنفذ بحثًا لكل طبيب، فيصبح عدد الـ Queries بعدد الأطباء (N+1). والحل تجميع العدد في Query واحد:
 >
 > ```python
 > counts = dict(env["hospital.appointment"]._read_group(
@@ -493,10 +493,10 @@ for doctor in doctors:
 >     print(doctor.name, counts.get(doctor, 0))
 > ```
 
-**6.** متى تُعلَّم Method بـ `@api.model`؟ ومتى تُكتب بحلقة على `self`؟
+**6.** متى تُعلَّم Method بـ `@api.model`؟ ومتى تُكتب بـ Loop على `self`؟
 
 > [!success]- الإجابة
-> تُعلَّم بـ `@api.model` عندما لا تتعلق بسجلات معينة، كالبحث العام أو الإحصاءات. وتُكتب بحلقة على `self` عندما تعمل على السجلات التي استُدعيت عليها، كتغيير حالة مواعيد محددة.
+> تُعلَّم بـ `@api.model` عندما لا تتعلق بـ Records معينة، كالبحث العام أو الإحصاءات. وتُكتب بـ Loop على `self` عندما تعمل على الـ Records التي استُدعيت عليها، كتغيير حالة مواعيد محددة.
 
 ---
 

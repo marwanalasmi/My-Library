@@ -4,7 +4,7 @@
 
 | الـ Module | المحتوى | الفصول |
 |---|---|---|
-| `hospital` | المرضى والأطباء والتخصصات والمواعيد والوصفات، والصلاحيات، والواجهات، والتقارير، والـ Wizard، والـ Crons، ولوحة المعلومات | 07–23، 25، 26، 29–31 |
+| `hospital` | المرضى والأطباء والتخصصات والمواعيد والوصفات، والـ Permissions، والواجهات، والتقارير، والـ Wizard، والـ Crons، ولوحة المعلومات | 07–23، 25، 26، 29–31 |
 | `hospital_account` | الفوترة من المواعيد عبر Accounting | 24 |
 | `hospital_portal` | بوابة المرضى: عرض المواعيد وحجزها وإلغاؤها | 27 |
 
@@ -14,7 +14,7 @@
 
 ## Installation
 
-أضف مسار هذا المجلد إلى `addons_path` في ملف الإعدادات، ثم:
+أضف Path هذا المجلد إلى `addons_path` في ملف الإعدادات، ثم:
 
 ```bash
 .venv/bin/python odoo/odoo-bin -c config/odoo.conf -d hospital_dev \
@@ -33,7 +33,7 @@
     --test-tags /hospital,/hospital_account,/hospital_portal --stop-after-init
 ```
 
-اختُبر هذا الكود على Odoo 20.0 Community بـ Python 3.12 وPostgreSQL 18، وتنجح كل اختباراته.
+اختُبر هذا الكود على Odoo 20.0 Community بـ Python 3.12 وPostgreSQL 18، وتنجح كل الـ Tests الخاصة به.
 
 ## License
 

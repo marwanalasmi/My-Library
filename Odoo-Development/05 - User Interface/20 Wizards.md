@@ -15,7 +15,7 @@ status: complete
 - [[#Wizard|Wizard]]
 - [[#TransientModel|TransientModel]]
 - [[#فتح الـ Wizard|فتح الـ Wizard]]
-- [[#الوصول إلى السجلات المحددة|الوصول إلى السجلات المحددة]]
+- [[#الوصول إلى الـ Records المحددة|الوصول إلى الـ Records المحددة]]
 - [[#Wizard View|Wizard View]]
 - [[#ما يُرجعه زر التنفيذ|ما يُرجعه زر التنفيذ]]
 - [[#تطبيق على المستشفى|تطبيق على المستشفى]]
@@ -28,7 +28,7 @@ status: complete
 
 ## Introduction
 
-بعض العمليات تحتاج إلى مدخلات لا مكان لها في السجل نفسه. فإلغاء موعد قد يتطلب سبب الإلغاء، وإعادة جدولة مواعيد طبيب غائب تتطلب تحديد الطبيب البديل أو عدد الأيام التي تُؤجَّل بها. هذه المدخلات تُستخدم لتنفيذ العملية ثم لا حاجة لحفظها في Model دائم.
+بعض العمليات تحتاج إلى مدخلات لا مكان لها في الـ Record نفسه. فإلغاء موعد قد يتطلب سبب الإلغاء، وإعادة جدولة مواعيد طبيب غائب تتطلب تحديد الطبيب البديل أو عدد الأيام التي تُؤجَّل بها. هذه المدخلات تُستخدم لتنفيذ العملية ثم لا حاجة لحفظها في Model دائم.
 
 يعرض هذا الفصل الـ **Wizard**: نافذة منبثقة تجمع هذه المدخلات وتنفذ العملية، مبنية على Model مؤقت. ويبني في نهايته Wizard لإعادة جدولة عدة مواعيد دفعة واحدة.
 
@@ -41,7 +41,7 @@ status: complete
 1. يحدد الحالات التي تحتاج Wizard بدل Field أو زر في الـ Form.
 2. يعرّف `TransientModel` ويشرح دورة حياة بياناته.
 3. يفتح الـ Wizard من زر أو من قائمة Actions في الـ List.
-4. يقرأ السجلات التي فُتح منها الـ Wizard عبر الـ Context.
+4. يقرأ الـ Records التي فُتح منها الـ Wizard عبر الـ Context.
 5. يكتب منطق التنفيذ ويحدد ما يُعرض للمستخدم بعده.
 
 ---
@@ -50,7 +50,7 @@ status: complete
 
 الـ Wizard في Odoo ليس مفهومًا مستقلًا في الـ Framework، بل تركيب من أدوات سبق عرضها:
 
-| المكون | الأداة |
+| الـ Component | الأداة |
 |---|---|
 | البيانات المؤقتة | `TransientModel` |
 | النافذة | ‏Form View بـ `<footer>` للأزرار |
@@ -59,18 +59,18 @@ status: complete
 
 ويُستخدم الـ Wizard عندما تحتاج العملية إلى:
 
-- **مدخلات لا تُحفظ في السجل:** كسبب الإلغاء إن لم يكن مطلوبًا حفظه، أو عدد أيام التأجيل.
-- **العمل على عدة سجلات بمدخلات مشتركة:** كإعادة جدولة كل المواعيد المحددة إلى طبيب واحد.
-- **تأكيد يعرض معلومات قبل التنفيذ:** كعدد السجلات التي ستتأثر وتحذير بأثر العملية.
+- **مدخلات لا تُحفظ في الـ Record:** كسبب الإلغاء إن لم يكن مطلوبًا حفظه، أو عدد أيام التأجيل.
+- **العمل على عدة Records بمدخلات مشتركة:** كإعادة جدولة كل المواعيد المحددة إلى طبيب واحد.
+- **تأكيد يعرض معلومات قبل التنفيذ:** كعدد الـ Records التي ستتأثر وتحذير بأثر العملية.
 
 ---
 
 ## TransientModel
 
-الـ **TransientModel** نوع من الـ Models عرضه الفصل 09 باختصار. وله جدول في الـ Database كأي Model، لكن سجلاته مؤقتة:
+الـ **TransientModel** نوع من الـ Models عرضه الفصل 09 باختصار. وله Table في الـ Database كأي Model، لكن الـ Records فيه مؤقتة:
 
 - تُحذف تلقائيًا بعملية تنظيف دورية بعد مدة يحددها خيار إعداد الـ Server المسمى `transient_age_limit`، وقيمته الافتراضية ساعة واحدة.
-- تُستخدم لجلسة عمل واحدة، فلا يُعتمد عليها لحفظ أي بيان.
+- تُستخدم لـ Session عمل واحدة، فلا يُعتمد عليها لحفظ أي بيان.
 
 ```python
 from odoo import fields, models
@@ -83,9 +83,9 @@ class HospitalAppointmentReschedule(models.TransientModel):
     shift_days = fields.Integer(string="Postpone by (days)")
 ```
 
-وتحتاج الـ TransientModels إلى صلاحيات وصول كبقية الـ Models، فيُضاف لها Access Record للـ Groups التي تستخدمها.
+وتحتاج الـ TransientModels إلى Permissions وصول كبقية الـ Models، فيُضاف لها Access Record للـ Groups التي تستخدمها.
 
-ويستطيع الـ TransientModel الإشارة إلى Models دائمة بـ Many2one وMany2many. أما العكس، أي Many2one من Model دائم إلى TransientModel، فلا يُستخدم، لأن السجل المؤقت سيُحذف.
+ويستطيع الـ TransientModel الإشارة إلى Models دائمة بـ Many2one وMany2many. أما العكس، أي Many2one من Model دائم إلى TransientModel، فلا يُستخدم، لأن الـ Record المؤقت سيُحذف.
 
 ---
 
@@ -121,17 +121,17 @@ class HospitalAppointmentReschedule(models.TransientModel):
 
 ---
 
-## الوصول إلى السجلات المحددة
+## الوصول إلى الـ Records المحددة
 
-عند فتح الـ Wizard من قائمة Actions أو من زر، يضيف الـ Web Client إلى الـ Context المفاتيح التي ذكرها الفصل 15:
+عند فتح الـ Wizard من قائمة Actions أو من زر، يضيف الـ Web Client إلى الـ Context الـ Keys التي ذكرها الفصل 15:
 
-| المفتاح | المحتوى |
+| الـ Key | المحتوى |
 |---|---|
 | `active_model` | اسم الـ Model الذي فُتح منه الـ Wizard |
-| `active_id` | معرّف السجل الحالي |
-| `active_ids` | معرفات كل السجلات المحددة |
+| `active_id` | معرّف الـ Record الحالي |
+| `active_ids` | IDs كل الـ Records المحددة |
 
-ويُقرأ منها السجلات بقيمة افتراضية على Many2many في الـ Wizard:
+ويُقرأ منها الـ Records بقيمة افتراضية على Many2many في الـ Wizard:
 
 ```python
 appointment_ids = fields.Many2many(
@@ -143,7 +143,7 @@ appointment_ids = fields.Many2many(
 بهذا يحمل الـ Wizard عند فتحه المواعيد المحددة، ويمكن عرضها في النافذة ليراجعها المستخدم قبل التنفيذ.
 
 > [!IMPORTANT]
-> الـ `active_ids` قيم في الـ Context يمكن أن يرسلها أي طلب، لا الواجهة وحدها. ولذلك لا يفترض منطق الـ Wizard أنها صحيحة أو أنها من الـ Model المتوقع. والقراءة عبر الـ Many2many تحمي من ذلك جزئيًا: فالسجلات تُقرأ من `hospital.appointment` وتخضع لصلاحيات المستخدم. ويبقى على منطق التنفيذ أن يتحقق من حالة كل سجل.
+> الـ `active_ids` قيم في الـ Context يمكن أن يرسلها أي Request، لا الواجهة وحدها. ولذلك لا يفترض منطق الـ Wizard أنها صحيحة أو أنها من الـ Model المتوقع. والقراءة عبر الـ Many2many تحمي من ذلك جزئيًا: فالـ Records تُقرأ من `hospital.appointment` وتخضع لـ Permissions المستخدم. ويبقى على منطق التنفيذ أن يتحقق من حالة كل Record.
 
 ---
 
@@ -175,9 +175,9 @@ appointment_ids = fields.Many2many(
 | القيمة المرجعة | الأثر |
 |---|---|
 | ‏`None` أو `True` | إغلاق النافذة وتحديث الشاشة الخلفية |
-| قاموس Window Action | فتح شاشة أخرى، كقائمة السجلات المعدلة |
+| Dictionary Window Action | فتح شاشة أخرى، كقائمة الـ Records المعدلة |
 | `{"type": "ir.actions.act_window_close"}` | إغلاق النافذة صراحة |
-| قاموس Action بـ `target="new"` | فتح نافذة منبثقة أخرى، كخطوة ثانية في الـ Wizard |
+| Dictionary Action بـ `target="new"` | فتح نافذة منبثقة أخرى، كخطوة ثانية في الـ Wizard |
 
 ---
 
@@ -242,7 +242,7 @@ class HospitalAppointmentReschedule(models.TransientModel):
 قرارات التصميم:
 
 - **الفحص قبل التعديل:** تتحقق الـ Method من الحالة لكل المواعيد قبل تغيير أي منها، كما في Methods الانتقال في الفصل 18.
-- **‏`write` لكل موعد:** القيمة الجديدة لـ `start` تختلف من موعد إلى آخر، فلا يصلح `write` واحد على كل الـ Recordset. وكل `write` يمر بقيد التعارض، فإذا كان للطبيب البديل موعد في الوقت نفسه، يُرفض التنفيذ كله وتُلغى التعديلات السابقة في الـ Transaction.
+- **‏`write` لكل موعد:** القيمة الجديدة لـ `start` تختلف من موعد إلى آخر، فلا يصلح `write` واحد على كل الـ Recordset. وكل `write` يمر بـ Constraint التعارض، فإذا كان للطبيب البديل موعد في الوقت نفسه، يُرفض التنفيذ كله وتُلغى التعديلات السابقة في الـ Transaction.
 - **العودة إلى المواعيد المعدلة:** يعرض الـ Action المرجع المواعيد بعد التعديل، ليراجعها موظف الاستقبال.
 
 **`custom-addons/hospital/wizard/hospital_appointment_reschedule_views.xml`**
@@ -338,9 +338,9 @@ access_hospital_appointment_reschedule_receptionist,hospital.appointment.resched
 ## Summary
 
 - الـ Wizard نافذة منبثقة تجمع مدخلات مؤقتة وتنفذ عملية، مبنية على `TransientModel` وForm وAction بـ `target="new"`.
-- سجلات الـ `TransientModel` تُحذف تلقائيًا، وتحتاج إلى صلاحيات وصول كبقية الـ Models.
+- Records الـ `TransientModel` تُحذف تلقائيًا، وتحتاج إلى Permissions وصول كبقية الـ Models.
 - يظهر الـ Wizard في قائمة Actions بالـ Field المسمى `binding_model_id`، ويُفتح من زر بـ `type="action"`.
-- تُقرأ السجلات المحددة من `active_ids` في الـ Context، ولا يُفترض أنها صحيحة دون تحقق.
+- تُقرأ الـ Records المحددة من `active_ids` في الـ Context، ولا يُفترض أنها صحيحة دون تحقق.
 - أزرار الـ Wizard في `<footer>`، و`special="cancel"` يغلقه دون تنفيذ.
 - ما تُرجعه Method التنفيذ يحدد ما يحدث بعدها: إغلاق النافذة أو فتح شاشة أخرى.
 
@@ -354,7 +354,7 @@ access_hospital_appointment_reschedule_receptionist,hospital.appointment.resched
 | TransientModel | ‏Model لبيانات مؤقتة تُحذف تلقائيًا |
 | `target="new"` | فتح الـ Action في نافذة منبثقة |
 | Binding | ربط Action بـ Model ليظهر في قائمة Actions الخاصة به |
-| `active_ids` | معرفات السجلات التي فُتح منها الـ Action |
+| `active_ids` | IDs الـ Records التي فُتح منها الـ Action |
 | Footer | منطقة الأزرار أسفل النافذة المنبثقة |
 | `special="cancel"` | زر يغلق النافذة دون تنفيذ |
 
@@ -371,27 +371,27 @@ access_hospital_appointment_reschedule_receptionist,hospital.appointment.resched
 **2.** لماذا لا يُعرَّف Many2one في الموعد يشير إلى `hospital.appointment.reschedule`؟
 
 > [!success]- الإجابة
-> لأن سجلات الـ TransientModel تُحذف تلقائيًا بعد فترة قصيرة، فيصبح الرابط مشيرًا إلى سجل غير موجود. الـ TransientModel يشير إلى الـ Models الدائمة، لا العكس.
+> لأن Records الـ TransientModel تُحذف تلقائيًا بعد فترة قصيرة، فيصبح الرابط مشيرًا إلى Record غير موجود. الـ TransientModel يشير إلى الـ Models الدائمة، لا العكس.
 
 **3.** فتح موظف استقبال الـ Wizard على خمسة مواعيد، واختار طبيبًا بديلًا له موعد متعارض مع الموعد الرابع. ما حالة المواعيد الثلاثة الأولى بعد ظهور رسالة الخطأ؟
 
 > [!success]- الإجابة
-> لم تتغير. قيد التعارض يرفع `ValidationError` عند الموعد الرابع، فتُلغى الـ Transaction كلها، بما فيها تعديلات المواعيد الثلاثة الأولى.
+> لم تتغير. Constraint التعارض يرفع `ValidationError` عند الموعد الرابع، فتُلغى الـ Transaction كلها، بما فيها تعديلات المواعيد الثلاثة الأولى.
 
 **4.** ظهر الـ Wizard في قائمة Actions في الـ List، لكن ليس في الـ Kanban. ما الـ Field الذي يحدد ذلك؟
 
 > [!success]- الإجابة
 > ‏`binding_view_types`، وقيمته `list,form`. ولإظهاره في الـ Kanban تُضاف `kanban` إلى القيمة.
 
-**5.** ضغط مستخدم زر Reschedule، فظهرت فور فتح الـ Wizard رسالة بأنه لا يُسمح له بإنشاء سجلات `hospital.appointment.reschedule`. ما الناقص؟ ولماذا ظهرت الرسالة قبل الضغط على Apply؟
+**5.** ضغط مستخدم زر Reschedule، فظهرت فور فتح الـ Wizard رسالة بأنه لا يُسمح له بإنشاء Records `hospital.appointment.reschedule`. ما الناقص؟ ولماذا ظهرت الرسالة قبل الضغط على Apply؟
 
 > [!success]- الإجابة
-> ‏Access Record للـ TransientModel. يحتاج الـ Wizard إلى صلاحية وصول لـ Group المستخدم، كأي Model آخر. وتظهر الرسالة عند الفتح لأن الواجهة تطلب من الـ Server تجهيز سجل جديد بقيمه الافتراضية (الـ Onchange الأول)، وهذا يتطلب صلاحية الإنشاء.
+> ‏Access Record للـ TransientModel. يحتاج الـ Wizard إلى Permission وصول لـ Group المستخدم، كأي Model آخر. وتظهر الرسالة عند الفتح لأن الواجهة تطلب من الـ Server تجهيز Record جديد بقيمه الافتراضية (الـ Onchange الأول)، وهذا يتطلب Permission الإنشاء.
 
 **6.** لماذا تُطبق Method التنفيذ `write` على كل موعد على حدة، بدل استدعاء واحد على كل الـ Recordset؟
 
 > [!success]- الإجابة
-> لأن قيمة `start` الجديدة تُحسب من وقت كل موعد بإضافة عدد الأيام، فتختلف من موعد إلى آخر. والـ `write` الواحد يعيّن القيم نفسها لكل السجلات، فلا يصلح هنا إلا لتغيير الطبيب وحده.
+> لأن قيمة `start` الجديدة تُحسب من وقت كل موعد بإضافة عدد الأيام، فتختلف من موعد إلى آخر. والـ `write` الواحد يعيّن القيم نفسها لكل الـ Records، فلا يصلح هنا إلا لتغيير الطبيب وحده.
 
 ---
 
